@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: board
+
+# Swagger UI: http://localhost:8080/swagger-ui/index.html
+springdoc:
+  swagger-ui:
+    operations-sorter: method   # GET/POST/PUT/DELETE 순으로 정렬
+    tags-sorter: alpha
