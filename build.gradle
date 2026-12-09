@@ -1,0 +1,41 @@
+plugins {
+    id 'java'
+    // 스프링부트 플러그인: bootRun, bootJar 같은 작업을 추가
+    id 'org.springframework.boot' version '3.5.7'
+    // 의존성 버전 관리 플러그인: 스프링부트가 검증한 라이브러리 버전을 자동으로 맞춰줌
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.example'
+version = '0.0.1-SNAPSHOT'
+description = '스프링부트 기초 학습 예제'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+// 더 높은 버전의 JDK로 빌드하더라도 자바 17 문법/API 기준으로 컴파일
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+    options.encoding = 'UTF-8'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // 웹 애플리케이션(REST API, 내장 톰캣)
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    // 입력값 검증(@NotBlank 등)
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // 테스트
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
