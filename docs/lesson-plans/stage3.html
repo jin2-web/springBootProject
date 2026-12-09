@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스프링 부트 3단계 교수안</title>
+<meta name="claude:search" content="Spring Data JPA와 데이터베이스 연동 15시간 과정의 3단계 교수안 웹 페이지입니다. ERD 다이어그램을 포함합니다. 차시별 학습 목표, 설명 포인트, 시연 코드, 실습 과제, 확인 질문과 심화 노트를 카드 형태로 정리했습니다. 상단 차시 바로가기와 코드 복사 버튼이 있는 강의 계획서, 수업 지도안입니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE: 차분하고 정돈된 강의 자료, 교사가 수업 중 펼쳐 보는 책.
+   IDEA: 주간지 리더 페이지처럼 제목·차시 탭·규칙선으로 나뉜 교재 지면.
+   PICTURE: 7차시를 한 줄로 잇는 커리큘럼 레일(시간표)이 첫 화면의 그림.
+   COLOUR/TYPE: 흰 바탕, 먹색, 빨강 포인트, 슬레이트 보조 / Noto Serif KR + Pretendard + JetBrains Mono.
+   LAYOUT: 히어로 띠 → 차시 레일 → 카드형 섹션, 본문 폭 820px. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f7,#0e161a);--paper:light-dark(#ffffff,#152026);--ink:light-dark(#121212,#e8ecee);--mute:light-dark(#5a646b,#9aa7ae);--line:light-dark(#dfe5e8,#24333b);--red:light-dark(#e3120b,#ff5a4f);--slate:light-dark(#2e6f8e,#7fb6d1);--pale:light-dark(#e3ecf0,#1b2a32);--code:light-dark(#f6f8fa,#0b1216);--tip:light-dark(#fff8e6,#2a2414);--tipline:light-dark(#f0b429,#c9951c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+a{color:var(--slate)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{background:var(--paper);border-bottom:1px solid var(--line);padding:clamp(28px,5vw,64px) max(5vw,16px) clamp(24px,4vw,44px)}
+.hero .in{max-width:1080px;margin:0 auto}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:4px 12px;border-radius:2px;margin-bottom:18px}
+.hero h1{font-family:"Noto Serif KR",serif;font-weight:900;font-size:clamp(30px,4.6vw,50px);line-height:1.15;margin:0 0 22px;text-wrap:balance;letter-spacing:-.01em}
+.hero blockquote{margin:0;padding:18px 22px;background:var(--pale);border-radius:10px;border:0}
+.hero blockquote p{margin:4px 0;font-size:15.5px;line-height:1.9}
+.hero blockquote strong{color:var(--slate);margin-right:4px}
+</style>
+<header class="hero"><div class="in">
+<span class="tab">3단계 · 15시간</span>
+<h1>3단계 교수안 — Spring Data JPA와 데이터베이스 연동 (15시간)</h1>
+<blockquote>
+<p><strong>대상:</strong> 2단계(인메모리 회원·게시글 REST API)를 마친 학습자<br><strong>환경:</strong> JDK 17, IntelliJ IDEA, Spring Boot 4.0.x(Hibernate 7), Gradle(Groovy), Docker Desktop, MySQL 8(메인), PostgreSQL 16(비교), Postman<br><strong>단계 목표:</strong> JPA의 동작 원리(영속성 컨텍스트, 트랜잭션)를 이해하고, 2단계 게시판을 MySQL + Spring Data JPA로 옮긴 뒤 댓글·좋아요·페이징까지 갖춘 영속성 계층을 설계·구현한다.<br><strong>이전 단계와의 연결:</strong> 2단계 <code>02-board</code>에서 <strong>Repository만 교체</strong>하고 Controller는 거의 그대로 둔다.</p>
+</blockquote>
+</div></header>
+
+<style>
+nav.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.top .scroll{display:flex;gap:4px;max-width:1080px;margin:0 auto;padding:8px max(5vw,16px);scrollbar-width:thin}
+nav.top a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:8px 12px;border-radius:999px;white-space:nowrap;min-height:40px;display:flex;align-items:center;gap:6px}
+nav.top a b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--pale);color:var(--slate);font-size:12px}
+nav.top a:hover,nav.top a.on{background:var(--pale)}
+nav.top a.on b{background:var(--red);color:#fff}
+@media(max-width:900px){nav.top{position:static}}
+</style>
+<nav class="top"><div class="scroll"><a href="#차시-구성-한눈에-보기">차시 구성 한눈에 보기</a><a href="#3단계-최종-erd">3단계 최종 ERD</a><a href="#3단계에서-추가-변경되는-api">3단계에서 추가·변경되는 API</a><a href="#1차시-orm-jpa-개념과-db-실행"><b>1</b> ORM·JPA 개념과 DB 실행</a><a href="#2차시-엔티티-매핑-기초"><b>2</b> 엔티티 매핑 기초</a><a href="#3차시-영속성-컨텍스트"><b>3</b> 영속성 컨텍스트</a><a href="#4차시-트랜잭션"><b>4</b> 트랜잭션</a><a href="#5차시-게시판을-jpa로-전환"><b>5</b> 게시판을 JPA로 전환</a><a href="#6차시-쿼리-메서드와-query"><b>6</b> 쿼리 메서드와 @Query</a><a href="#7차시-auditing"><b>7</b> Auditing</a><a href="#8차시-연관관계-기초-manytoone"><b>8</b> 연관관계 기초 (@ManyToOne)</a><a href="#9차시-양방향과-onetomany-댓글"><b>9</b> 양방향과 @OneToMany — 댓글</a><a href="#10차시-erd-설계와-좋아요"><b>10</b> ERD 설계와 좋아요</a><a href="#11차시-지연-로딩-프록시-osiv"><b>11</b> 지연 로딩·프록시·OSIV</a><a href="#12차시-n-1-문제와-해결"><b>12</b> N+1 문제와 해결</a><a href="#13차시-페이징과-정렬"><b>13</b> 페이징과 정렬</a><a href="#14차시-postgresql-전환과-datajpatest"><b>14</b> PostgreSQL 전환과 @DataJpaTest</a><a href="#15차시-단계-정리와-미니-프로젝트-사전-과제"><b>15</b> 단계 정리와 미니 프로젝트 사전 과제</a><a href="#3단계-마무리-체크리스트">3단계 마무리 체크리스트</a></div></nav>
+
+<style>
+main{max-width:1080px;margin:0 auto;padding:clamp(20px,3vw,40px) max(5vw,16px) 80px;display:grid;gap:clamp(18px,2.4vw,28px)}
+.sec{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,3.4vw,44px)}
+.sec>*{max-width:860px}
+.sec h2{font-family:"Noto Serif KR",serif;font-weight:700;font-size:clamp(23px,2.8vw,32px);line-height:1.25;margin:0 0 18px;padding-bottom:14px;border-bottom:2px solid var(--ink);text-wrap:balance;max-width:none}
+.lesson h2{border-bottom-color:var(--red)}
+.sec h3{font-size:18px;font-weight:700;margin:30px 0 10px;color:var(--slate)}
+.sec h3::before{content:"";display:inline-block;width:8px;height:8px;background:var(--red);border-radius:2px;margin-right:9px;vertical-align:.18em}
+.sec p{margin:10px 0}
+.sec ul,.sec ol{padding-inline-start:1.4em;margin:8px 0}
+.sec li{margin:5px 0}
+.sec li::marker{color:var(--mute)}
+.sec strong{font-weight:700}
+.sec em{font-style:normal;background:linear-gradient(transparent 60%,color-mix(in srgb,var(--red) 22%,transparent) 60%)}
+:not(pre)>code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em;background:var(--pale);color:light-dark(#9b1c16,#ffb3ad);padding:.12em .42em;border-radius:5px}
+.tbl{margin:14px 0;border:1px solid var(--line);border-radius:10px;max-width:none}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--pale);text-align:left;font-weight:700;white-space:nowrap}
+th,td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code,th code{overflow-wrap:normal;word-break:keep-all}
+td[align=center],th[align=center]{text-align:center}
+.cw{position:relative;margin:14px 0;max-width:none}
+.cw pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:16px 18px;font:14px/1.65 "JetBrains Mono",ui-monospace,monospace;tab-size:4}
+.cw pre code{background:none;padding:0;color:inherit;overflow-wrap:normal}
+.cw .lang{position:absolute;top:8px;right:72px;font:12px "JetBrains Mono",monospace;color:var(--mute)}
+.cw button{position:absolute;top:6px;right:8px;font:600 12px "Pretendard Variable",sans-serif;padding:5px 10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;cursor:pointer;min-height:30px}
+.cw button:hover{border-color:var(--slate)}
+.cw button:focus-visible,nav.top a:focus-visible{outline:2px solid var(--slate);outline-offset:2px}
+blockquote.tip{margin:26px 0 4px;padding:16px 20px;background:var(--tip);border:0;border-left:4px solid var(--tipline);border-radius:0 10px 10px 0;max-width:none}
+blockquote.tip p{margin:6px 0}
+blockquote:not(.tip){margin:14px 0;padding:12px 18px;border-left:4px solid var(--slate);background:var(--pale);border-radius:0 10px 10px 0}
+.task-list-item{list-style:none;margin-inline-start:-1.4em;display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.task-list-control{display:contents}
+.task-list-item input{appearance:none;width:20px;height:20px;border:2px solid var(--slate);border-radius:5px;margin:4px 0 0;flex:none;cursor:pointer}
+.task-list-item input:checked{background:var(--slate);box-shadow:inset 0 0 0 3px var(--paper)}
+.task-list-indicator{display:none}
+.hl .k{color:light-dark(#cf222e,#ff7b72)}.hl .kt,.hl .nc{color:light-dark(#953800,#ffa657)}.hl .s,.hl .s1,.hl .s2,.hl .sd{color:light-dark(#0a3069,#a5d6ff)}
+.hl .c,.hl .c1,.hl .cm{color:light-dark(#6e7781,#8b949e);font-style:italic}.hl .nd,.hl .na{color:light-dark(#8250df,#d2a8ff)}.hl .nf{color:light-dark(#6639ba,#d2a8ff)}.hl .mi,.hl .m{color:light-dark(#0550ae,#79c0ff)}.hl .nt{color:light-dark(#116329,#7ee787)}
+.erd{margin:14px 0;max-width:none;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:16px;overflow-x:auto}
+.erd .out{min-height:120px;display:flex;justify-content:center}.erd .out svg{max-width:100%;height:auto}
+.erd details{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.erd summary{cursor:pointer;font-size:14px;color:var(--slate);font-weight:600;min-height:32px;display:flex;align-items:center}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 40px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:8px 10px}.cw pre{font-size:12.5px}.sec h3{font-size:17px}}
+</style>
+<main>
+<section class="sec"><h2 id="차시-구성-한눈에-보기">차시 구성 한눈에 보기</h2>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th style="text-align: center;">차시</th>
+<th style="text-align: left;">주제</th>
+<th style="text-align: left;">핵심 키워드</th>
+<th style="text-align: left;">예제 경로</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">ORM·JPA 개념과 DB 실행</td>
+<td style="text-align: left;">SQL Mapper vs ORM, JPA·Hibernate·Spring Data JPA, Docker Compose</td>
+<td style="text-align: left;"><code>examples/stage3/01-jpa-basics</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: left;">엔티티 매핑 기초</td>
+<td style="text-align: left;"><code>@Entity</code>, <code>@Id</code>, <code>@GeneratedValue</code>, <code>@Column</code>, <code>@Enumerated</code>, <code>ddl-auto</code></td>
+<td style="text-align: left;"><code>examples/stage3/01-jpa-basics</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td style="text-align: left;">영속성 컨텍스트</td>
+<td style="text-align: left;">1차 캐시, 동일성 보장, 쓰기 지연, 변경 감지, flush, 엔티티 상태</td>
+<td style="text-align: left;"><code>examples/stage3/01-jpa-basics</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td style="text-align: left;">트랜잭션</td>
+<td style="text-align: left;"><code>@Transactional</code>, 프록시, <code>readOnly</code>, 롤백 규칙, 전파, 내부 호출 함정</td>
+<td style="text-align: left;"><code>examples/stage3/01-jpa-basics</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td style="text-align: left;">게시판을 JPA로 전환</td>
+<td style="text-align: left;"><code>JpaRepository</code>, Service <code>@Transactional</code>, 변경 감지로 수정</td>
+<td style="text-align: left;"><code>examples/stage3/02-board-jpa</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td style="text-align: left;">쿼리 메서드와 <code>@Query</code></td>
+<td style="text-align: left;">메서드 이름 규칙, JPQL, 파라미터 바인딩, <code>@Modifying</code></td>
+<td style="text-align: left;"><code>examples/stage3/02-board-jpa</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td style="text-align: left;">Auditing</td>
+<td style="text-align: left;"><code>@MappedSuperclass</code>, <code>@CreatedDate</code>, <code>@LastModifiedDate</code>, <code>@EnableJpaAuditing</code></td>
+<td style="text-align: left;"><code>examples/stage3/02-board-jpa</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">8</td>
+<td style="text-align: left;">연관관계 기초 (<code>@ManyToOne</code>)</td>
+<td style="text-align: left;">외래 키, 단방향, <code>FetchType.LAZY</code></td>
+<td style="text-align: left;"><code>examples/stage3/02-board-jpa</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">9</td>
+<td style="text-align: left;">양방향과 <code>@OneToMany</code> — 댓글</td>
+<td style="text-align: left;">연관관계 주인, <code>mappedBy</code>, 편의 메서드, cascade, orphanRemoval</td>
+<td style="text-align: left;"><code>examples/stage3/02-board-jpa</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">10</td>
+<td style="text-align: left;">ERD 설계와 좋아요</td>
+<td style="text-align: left;">다대다 → 중간 엔티티, 유니크 제약, 좋아요/취소</td>
+<td style="text-align: left;"><code>examples/stage3/02-board-jpa</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">11</td>
+<td style="text-align: left;">지연 로딩·프록시·OSIV</td>
+<td style="text-align: left;">프록시, <code>LazyInitializationException</code>, <code>open-in-view: false</code></td>
+<td style="text-align: left;"><code>examples/stage3/02-board-jpa</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">12</td>
+<td style="text-align: left;">N+1 문제와 해결</td>
+<td style="text-align: left;">fetch join, <code>@EntityGraph</code>, <code>default_batch_fetch_size</code></td>
+<td style="text-align: left;"><code>examples/stage3/02-board-jpa</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">13</td>
+<td style="text-align: left;">페이징과 정렬</td>
+<td style="text-align: left;"><code>Pageable</code>, <code>Page</code> vs <code>Slice</code>, <code>@PageableDefault</code>, <code>PageResponse</code></td>
+<td style="text-align: left;"><code>examples/stage3/02-board-jpa</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">14</td>
+<td style="text-align: left;">PostgreSQL 전환과 <code>@DataJpaTest</code></td>
+<td style="text-align: left;">프로필별 DB, 방언 차이, 리포지토리 슬라이스 테스트</td>
+<td style="text-align: left;"><code>examples/stage3/02-board-jpa</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">15</td>
+<td style="text-align: left;">단계 정리와 미니 프로젝트 사전 과제</td>
+<td style="text-align: left;">종합 과제, 주제·요구사항·ERD 초안</td>
+<td style="text-align: left;">(학생 개인 저장소)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>차시 기본 시간 배분 (60분):</strong> 설명 20분 → 시연 15분 → 실습 20분 → 확인 질문·정리 5분</p></section>
+<section class="sec"><h2 id="3단계-최종-erd">3단계 최종 ERD</h2>
+<div class="language-mermaid highlight"><pre><code>erDiagram
+    MEMBER ||--o{ POST : &quot;작성&quot;
+    MEMBER ||--o{ COMMENT : &quot;작성&quot;
+    MEMBER ||--o{ POST_LIKE : &quot;누름&quot;
+    POST ||--o{ COMMENT : &quot;가짐&quot;
+    POST ||--o{ POST_LIKE : &quot;받음&quot;
+
+    MEMBER {
+        bigint id PK
+        varchar email UK
+        varchar password
+        varchar nickname
+        datetime created_at
+        datetime updated_at
+    }
+    POST {
+        bigint id PK
+        bigint member_id FK
+        varchar title
+        text content
+        datetime created_at
+        datetime updated_at
+    }
+    COMMENT {
+        bigint id PK
+        bigint post_id FK
+        bigint member_id FK
+        varchar content
+        datetime created_at
+        datetime updated_at
+    }
+    POST_LIKE {
+        bigint id PK
+        bigint post_id FK &quot;UK(post_id, member_id)&quot;
+        bigint member_id FK
+        datetime created_at
+    }</code></pre></div></section>
+<section class="sec"><h2 id="3단계에서-추가-변경되는-api">3단계에서 추가·변경되는 API</h2>
+<p>2단계 API(회원·게시글 CRUD)는 그대로 유지하고 아래를 추가한다. 응답은 모두 <code>ApiResponse&lt;T&gt;</code>.</p>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th style="text-align: left;">기능</th>
+<th style="text-align: center;">메서드</th>
+<th style="text-align: left;">URI</th>
+<th style="text-align: left;">비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">게시글 목록 (페이징)</td>
+<td style="text-align: center;">GET</td>
+<td style="text-align: left;"><code>/api/posts?page=0&amp;size=10&amp;sort=createdAt,desc&amp;keyword=</code></td>
+<td style="text-align: left;">응답이 <code>PageResponse</code>로 변경, <code>commentCount</code>·<code>likeCount</code> 포함</td>
+</tr>
+<tr>
+<td style="text-align: left;">댓글 작성</td>
+<td style="text-align: center;">POST</td>
+<td style="text-align: left;"><code>/api/posts/{postId}/comments</code></td>
+<td style="text-align: left;"><code>{ "authorId", "content" }</code> → 201</td>
+</tr>
+<tr>
+<td style="text-align: left;">댓글 목록</td>
+<td style="text-align: center;">GET</td>
+<td style="text-align: left;"><code>/api/posts/{postId}/comments</code></td>
+<td style="text-align: left;">작성순</td>
+</tr>
+<tr>
+<td style="text-align: left;">댓글 삭제</td>
+<td style="text-align: center;">DELETE</td>
+<td style="text-align: left;"><code>/api/comments/{commentId}</code></td>
+<td style="text-align: left;">204</td>
+</tr>
+<tr>
+<td style="text-align: left;">좋아요</td>
+<td style="text-align: center;">POST</td>
+<td style="text-align: left;"><code>/api/posts/{postId}/likes</code></td>
+<td style="text-align: left;"><code>{ "memberId" }</code> → 201, 이미 눌렀으면 409 <code>ALREADY_LIKED</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">좋아요 취소</td>
+<td style="text-align: center;">DELETE</td>
+<td style="text-align: left;"><code>/api/posts/{postId}/likes?memberId=</code></td>
+<td style="text-align: left;">204</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><code>authorId</code>, <code>memberId</code>를 요청으로 받는 것은 임시 방편이다. 4단계에서 <strong>로그인한 사용자 정보(JWT)</strong>로 대체한다.</p>
+</blockquote></section>
+<section class="sec lesson"><h2 id="1차시-orm-jpa-개념과-db-실행">1차시. ORM·JPA 개념과 DB 실행</h2>
+<h3 id="학습-목표">학습 목표</h3>
+<ul>
+<li>SQL Mapper와 ORM의 차이, JPA·Hibernate·Spring Data JPA의 관계를 설명할 수 있다.</li>
+<li>Docker Compose로 MySQL을 실행하고 스프링 부트와 연결할 수 있다.</li>
+</ul>
+<h3 id="설명-포인트">설명 포인트</h3>
+<ul>
+<li><strong>비유: 통역사.</strong> 자바(객체)와 DB(테이블)는 쓰는 언어가 다르다. ORM은 둘 사이의 통역사로, 개발자는 객체만 다루고 SQL은 통역사가 만든다.</li>
+<li><strong>패러다임 불일치:</strong> 객체는 참조(<code>post.getMember()</code>), 테이블은 외래 키(<code>member_id</code>)로 관계를 표현한다. 상속·동일성 비교도 다르다.</li>
+<li>
+<p><strong>세 가지 이름 정리</strong></p>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th style="text-align: left;">이름</th>
+<th style="text-align: left;">정체</th>
+<th style="text-align: left;">비유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">JPA (Jakarta Persistence)</td>
+<td style="text-align: left;">자바 ORM <strong>표준 명세(인터페이스)</strong></td>
+<td style="text-align: left;">운전면허 규정</td>
+</tr>
+<tr>
+<td style="text-align: left;">Hibernate</td>
+<td style="text-align: left;">JPA <strong>구현체</strong> (Boot 4는 Hibernate 7)</td>
+<td style="text-align: left;">실제 자동차</td>
+</tr>
+<tr>
+<td style="text-align: left;">Spring Data JPA</td>
+<td style="text-align: left;">JPA를 더 쉽게 쓰게 해 주는 <strong>스프링 모듈</strong></td>
+<td style="text-align: left;">자율주행 기능</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p><strong>왜 Docker?</strong> 학생마다 MySQL 설치 버전·설정이 달라 생기는 문제를 없앤다. <code>compose.yaml</code> 한 파일로 모두 같은 DB를 띄운다.</p>
+</li>
+<li><strong>Boot의 Docker Compose 지원:</strong> <code>spring-boot-docker-compose</code> 의존성을 넣으면 앱을 실행할 때 <code>compose.yaml</code>의 컨테이너를 자동으로 띄우고 접속 정보도 자동 설정한다.</li>
+</ul>
+<h3 id="시연-예제-examples-stage3-01-jpa-basics">시연 (예제: <code>examples/stage3/01-jpa-basics</code>)</h3>
+<p><div class="language-yaml highlight"><pre><span></span><code><span class="c1"># compose.yaml (프로젝트 루트)</span>
+<span class="nt">services</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">mysql</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mysql:8.4</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">MYSQL_DATABASE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">board</span>
+<span class="w">      </span><span class="nt">MYSQL_USER</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fastcamp</span>
+<span class="w">      </span><span class="nt">MYSQL_PASSWORD</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fastcamp1234</span>
+<span class="w">      </span><span class="nt">MYSQL_ROOT_PASSWORD</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">root1234</span>
+<span class="w">      </span><span class="nt">TZ</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Asia/Seoul</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"3306:3306"</span>
+</code></pre></div>
+<div class="language-groovy highlight"><pre><span></span><code><span class="n">dependencies</span><span class="w"> </span><span class="o">{</span>
+<span class="w">    </span><span class="n">implementation</span><span class="w"> </span><span class="s1">'org.springframework.boot:spring-boot-starter-data-jpa'</span>
+<span class="w">    </span><span class="n">runtimeOnly</span><span class="w"> </span><span class="s1">'com.mysql:mysql-connector-j'</span>
+<span class="w">    </span><span class="n">developmentOnly</span><span class="w"> </span><span class="s1">'org.springframework.boot:spring-boot-docker-compose'</span><span class="w"> </span><span class="c1">// 실행 시 compose.yaml 자동 기동</span>
+<span class="o">}</span>
+</code></pre></div>
+<div class="language-yaml highlight"><pre><span></span><code><span class="c1"># application.yml</span>
+<span class="nt">spring</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">jpa</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">hibernate</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">ddl-auto</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">create</span><span class="w">        </span><span class="c1"># 실행할 때마다 테이블을 새로 만든다 (학습용)</span>
+<span class="w">    </span><span class="nt">properties</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">hibernate</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">format_sql</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="nt">logging</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">level</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">org.hibernate.SQL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">debug</span><span class="w">  </span><span class="c1"># 실행되는 SQL 을 로그로 보기</span>
+</code></pre></div>
+1. Docker Desktop 실행 → 앱 실행 → 콘솔에서 <code>docker compose up</code> 로그와 <code>create table</code> SQL 확인
+2. IntelliJ Database 탭(또는 DBeaver)으로 <code>localhost:3306/board</code> 접속해 테이블 확인
+3. <code>docker compose down</code> 후 다시 실행해도 같은 환경이 뜨는 것 확인</p>
+<h3 id="실습-과제">실습 과제</h3>
+<ul>
+<li>Docker Desktop을 설치하고 <code>01-jpa-basics</code> starter를 실행해 MySQL 컨테이너가 뜨는지 확인한다.</li>
+<li>IntelliJ Database 탭으로 접속해 <code>show tables;</code>를 실행한다.</li>
+</ul>
+<h3 id="확인-질문">확인 질문</h3>
+<ol>
+<li>JPA와 Hibernate의 관계를 한 문장으로?</li>
+<li><code>ddl-auto: create</code>를 운영 서버에서 쓰면 안 되는 이유는?</li>
+<li>Docker Compose로 DB를 띄우면 좋은 점 2가지는?</li>
+</ol>
+<blockquote class="tip">
+<p>💡 <strong>심화 — <code>ddl-auto</code> 옵션과 운영 환경</strong>
+<code>create</code>(매번 새로), <code>create-drop</code>, <code>update</code>(변경분만 반영), <code>validate</code>(엔티티와 테이블이 맞는지 검사만), <code>none</code>. 운영에서는 <code>validate</code> 또는 <code>none</code>을 쓰고, 테이블 변경은 <strong>Flyway</strong>·<strong>Liquibase</strong> 같은 마이그레이션 도구로 SQL 파일을 버전 관리합니다.</p>
+</blockquote></section>
+<section class="sec lesson"><h2 id="2차시-엔티티-매핑-기초">2차시. 엔티티 매핑 기초</h2>
+<h3 id="학습-목표_1">학습 목표</h3>
+<ul>
+<li>클래스를 테이블에 매핑하는 기본 애너테이션을 사용할 수 있다.</li>
+<li>기본 키 생성 전략의 차이를 설명할 수 있다.</li>
+</ul>
+<h3 id="설명-포인트_1">설명 포인트</h3>
+<ul>
+<li><strong>엔티티 = 테이블과 연결된 클래스.</strong> 객체 하나 = 행(row) 하나</li>
+<li>필수 규칙: <code>@Entity</code>, <code>@Id</code>, <strong>기본 생성자</strong>(JPA가 리플렉션으로 객체를 만들 때 사용) → <code>protected</code>로 막아 외부에서 함부로 못 쓰게</li>
+<li>
+<p>주요 애너테이션</p>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th style="text-align: left;">애너테이션</th>
+<th style="text-align: left;">역할</th>
+<th style="text-align: left;">예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>@Table(name = "member")</code></td>
+<td style="text-align: left;">테이블 이름 지정</td>
+<td style="text-align: left;">예약어 회피(<code>user</code>, <code>order</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>@Id</code></td>
+<td style="text-align: left;">기본 키</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>@GeneratedValue(strategy = IDENTITY)</code></td>
+<td style="text-align: left;">DB의 AUTO_INCREMENT 사용</td>
+<td style="text-align: left;">MySQL</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>@Column(nullable = false, unique = true, length = 100)</code></td>
+<td style="text-align: left;">컬럼 제약</td>
+<td style="text-align: left;">이메일</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>@Lob</code> / <code>columnDefinition = "TEXT"</code></td>
+<td style="text-align: left;">긴 문자열</td>
+<td style="text-align: left;">게시글 본문</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>@Enumerated(EnumType.STRING)</code></td>
+<td style="text-align: left;">enum을 문자열로 저장</td>
+<td style="text-align: left;"><code>Role.USER</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>@Transient</code></td>
+<td style="text-align: left;">DB에 저장하지 않음</td>
+<td style="text-align: left;">계산용 필드</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p><strong>기본 키 전략:</strong> <code>IDENTITY</code>(MySQL·PostgreSQL), <code>SEQUENCE</code>(PostgreSQL·Oracle), <code>UUID</code> — 수업은 <code>IDENTITY</code></p>
+</li>
+<li>⚠️ <code>@Enumerated</code>의 기본값 <code>ORDINAL</code>은 순서 번호(0, 1)로 저장 → enum 순서가 바뀌면 데이터가 꼬인다. <strong>항상 <code>STRING</code></strong></li>
+<li>Lombok 기준(1단계 예고 회수): 엔티티에 <code>@Setter</code>·<code>@Data</code> 금지, <code>@Getter</code> + <code>@NoArgsConstructor(access = PROTECTED)</code> + 의미 있는 변경 메서드</li>
+</ul>
+<h3 id="시연-예제-examples-stage3-01-jpa-basics_1">시연 (예제: <code>examples/stage3/01-jpa-basics</code>)</h3>
+<p><div class="language-java highlight"><pre><span></span><code><span class="nd">@Entity</span>
+<span class="nd">@Table</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"member"</span><span class="p">)</span>
+<span class="nd">@Getter</span>
+<span class="nd">@NoArgsConstructor</span><span class="p">(</span><span class="n">access</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AccessLevel</span><span class="p">.</span><span class="na">PROTECTED</span><span class="p">)</span><span class="w"> </span><span class="c1">// JPA 용 기본 생성자, 외부 사용 금지</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Member</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="nd">@Id</span>
+<span class="w">    </span><span class="nd">@GeneratedValue</span><span class="p">(</span><span class="n">strategy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GenerationType</span><span class="p">.</span><span class="na">IDENTITY</span><span class="p">)</span><span class="w"> </span><span class="c1">// MySQL AUTO_INCREMENT</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Long</span><span class="w"> </span><span class="n">id</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@Column</span><span class="p">(</span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="n">unique</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">email</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@Column</span><span class="p">(</span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">20</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">nickname</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@Enumerated</span><span class="p">(</span><span class="n">EnumType</span><span class="p">.</span><span class="na">STRING</span><span class="p">)</span><span class="w"> </span><span class="c1">// "USER", "ADMIN" 문자열로 저장</span>
+<span class="w">    </span><span class="nd">@Column</span><span class="p">(</span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Role</span><span class="w"> </span><span class="n">role</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">Member</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">email</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">nickname</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">email</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">email</span><span class="p">;</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">nickname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nickname</span><span class="p">;</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">role</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Role</span><span class="p">.</span><span class="na">USER</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">changeNickname</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">nickname</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">nickname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nickname</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+- 실행 로그의 <code>create table member (...)</code>에서 <code>not null</code>, <code>unique</code>, <code>varchar(100)</code>이 반영된 것을 확인한다.</p>
+<h3 id="실습-과제_1">실습 과제</h3>
+<ul>
+<li>starter의 <code>TODO</code>: <code>Product</code> 엔티티(<code>id</code>, <code>name</code> 필수 50자, <code>price</code> 필수, <code>status</code> enum <code>ON_SALE</code>/<code>SOLD_OUT</code>)를 매핑하고 생성된 DDL을 확인한다.</li>
+<li><code>status</code>를 <code>ORDINAL</code>로 바꿔 저장해 보고 DB에 어떤 값이 들어가는지 확인한 뒤 <code>STRING</code>으로 되돌린다.</li>
+</ul>
+<h3 id="확인-질문_1">확인 질문</h3>
+<ol>
+<li>엔티티에 기본 생성자가 필요한 이유는? 왜 <code>protected</code>로 둘까?</li>
+<li><code>@Enumerated</code>를 <code>STRING</code>으로 써야 하는 이유는?</li>
+<li>엔티티에 <code>@Setter</code>를 열어 두면 어떤 문제가 생길까?</li>
+</ol>
+<blockquote class="tip">
+<p>💡 <strong>심화 — 엔티티의 <code>equals</code>/<code>hashCode</code></strong>
+엔티티에 Lombok <code>@EqualsAndHashCode</code>를 붙이면 연관 엔티티까지 비교하다 무한 루프나 지연 로딩이 일어날 수 있습니다. 같은 영속성 컨텍스트 안에서는 JPA가 동일성(<code>==</code>)을 보장하므로, 대부분 직접 구현하지 않아도 됩니다.</p>
+</blockquote></section>
+<section class="sec lesson"><h2 id="3차시-영속성-컨텍스트">3차시. 영속성 컨텍스트</h2>
+<h3 id="학습-목표_2">학습 목표</h3>
+<ul>
+<li>영속성 컨텍스트의 역할(1차 캐시, 동일성 보장, 쓰기 지연, 변경 감지)을 설명할 수 있다.</li>
+<li>엔티티의 4가지 상태를 구분할 수 있다.</li>
+</ul>
+<h3 id="설명-포인트_2">설명 포인트</h3>
+<ul>
+<li><strong>비유: 장바구니.</strong> 쇼핑몰에서 담기만 하고(persist) 결제(commit) 버튼을 누를 때 한 번에 주문(SQL)이 나간다. 장바구니 안 물건의 수량을 바꾸면(변경 감지) 결제 시 자동 반영된다.</li>
+<li><strong>영속성 컨텍스트 = 엔티티를 보관·관리하는 1차 저장소.</strong> 트랜잭션 하나에 하나씩 생긴다(스프링 기본).</li>
+<li>4가지 기능<ol>
+<li><strong>1차 캐시:</strong> 같은 id를 두 번 조회하면 SQL은 한 번</li>
+<li><strong>동일성 보장:</strong> 같은 트랜잭션에서 <code>findById(1L) == findById(1L)</code> → <code>true</code></li>
+<li><strong>쓰기 지연:</strong> <code>persist</code>해도 바로 INSERT하지 않고 모았다가 flush 시점에 실행</li>
+<li><strong>변경 감지(Dirty Checking):</strong> 엔티티 값을 바꾸기만 하면 commit 시 UPDATE 자동 실행 → <strong><code>save()</code> 다시 호출할 필요 없음</strong></li>
+</ol>
+</li>
+<li><strong>엔티티 상태:</strong> 비영속(new) → 영속(managed) → 준영속(detached) / 삭제(removed)</li>
+<li><strong>flush:</strong> 영속성 컨텍스트의 변경 내용을 DB에 반영(SQL 실행). commit 직전, JPQL 실행 직전에 자동 발생. flush ≠ commit</li>
+</ul>
+<h3 id="시연-예제-examples-stage3-01-jpa-basics_2">시연 (예제: <code>examples/stage3/01-jpa-basics</code>)</h3>
+<p><div class="language-java highlight"><pre><span></span><code><span class="nd">@Slf4j</span>
+<span class="nd">@Component</span>
+<span class="nd">@RequiredArgsConstructor</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">PersistenceContextDemo</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">EntityManager</span><span class="w"> </span><span class="n">em</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@Transactional</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">firstLevelCache</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Member</span><span class="w"> </span><span class="n">member</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Member</span><span class="p">(</span><span class="s">"kim@fastcamp.com"</span><span class="p">,</span><span class="w"> </span><span class="s">"김스프링"</span><span class="p">);</span>
+<span class="w">        </span><span class="n">em</span><span class="p">.</span><span class="na">persist</span><span class="p">(</span><span class="n">member</span><span class="p">);</span><span class="w">                 </span><span class="c1">// 영속 상태. 아직 INSERT 로그가 없을 수도 있다 (IDENTITY 는 예외: 즉시 INSERT)</span>
+<span class="w">        </span><span class="n">em</span><span class="p">.</span><span class="na">flush</span><span class="p">();</span>
+<span class="w">        </span><span class="n">em</span><span class="p">.</span><span class="na">clear</span><span class="p">();</span><span class="w">                         </span><span class="c1">// 1차 캐시 비우기</span>
+
+<span class="w">        </span><span class="n">Member</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">em</span><span class="p">.</span><span class="na">find</span><span class="p">(</span><span class="n">Member</span><span class="p">.</span><span class="na">class</span><span class="p">,</span><span class="w"> </span><span class="n">member</span><span class="p">.</span><span class="na">getId</span><span class="p">());</span><span class="w"> </span><span class="c1">// SELECT 실행</span>
+<span class="w">        </span><span class="n">Member</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">em</span><span class="p">.</span><span class="na">find</span><span class="p">(</span><span class="n">Member</span><span class="p">.</span><span class="na">class</span><span class="p">,</span><span class="w"> </span><span class="n">member</span><span class="p">.</span><span class="na">getId</span><span class="p">());</span><span class="w"> </span><span class="c1">// SELECT 없음 → 1차 캐시</span>
+<span class="w">        </span><span class="n">log</span><span class="p">.</span><span class="na">info</span><span class="p">(</span><span class="s">"a == b ? {}"</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">b</span><span class="p">);</span><span class="w">                  </span><span class="c1">// true (동일성 보장)</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Transactional</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">dirtyChecking</span><span class="p">(</span><span class="n">Long</span><span class="w"> </span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Member</span><span class="w"> </span><span class="n">member</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">em</span><span class="p">.</span><span class="na">find</span><span class="p">(</span><span class="n">Member</span><span class="p">.</span><span class="na">class</span><span class="p">,</span><span class="w"> </span><span class="n">id</span><span class="p">);</span>
+<span class="w">        </span><span class="n">member</span><span class="p">.</span><span class="na">changeNickname</span><span class="p">(</span><span class="s">"스프링고수"</span><span class="p">);</span><span class="w"> </span><span class="c1">// save() 없이 값만 변경</span>
+<span class="w">        </span><span class="n">log</span><span class="p">.</span><span class="na">info</span><span class="p">(</span><span class="s">"메서드 끝 → commit 시점에 UPDATE 실행"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+- 로그에서 SQL이 찍히는 <strong>시점</strong>을 보며 설명한다. <code>IDENTITY</code> 전략은 id를 얻기 위해 <code>persist</code> 즉시 INSERT한다는 점을 짚는다.</p>
+<h3 id="실습-과제_2">실습 과제</h3>
+<ul>
+<li>starter의 <code>TODO</code>: <code>Product</code> 2개를 저장한 뒤 <code>em.clear()</code> → 같은 상품을 두 번 조회해 SELECT가 몇 번 나가는지 로그로 확인한다.</li>
+<li>가격을 변경하는 메서드를 <code>@Transactional</code> 유무로 각각 실행해 UPDATE가 나가는지 비교한다.</li>
+</ul>
+<h3 id="확인-질문_2">확인 질문</h3>
+<ol>
+<li>같은 트랜잭션에서 같은 id로 두 번 조회하면 SQL은 몇 번 실행될까?</li>
+<li>변경 감지가 동작하려면 엔티티가 어떤 상태여야 할까?</li>
+<li>flush와 commit의 차이는?</li>
+</ol>
+<blockquote class="tip">
+<p>💡 <strong>심화 — 변경 감지의 원리</strong>
+엔티티를 영속 상태로 만들 때 Hibernate는 그 순간의 값을 <strong>스냅샷</strong>으로 복사해 둡니다. flush 때 현재 값과 스냅샷을 비교해 달라진 엔티티에 대해 UPDATE를 만듭니다. 기본적으로 모든 컬럼을 UPDATE하며, <code>@DynamicUpdate</code>를 붙이면 바뀐 컬럼만 포함합니다.</p>
+</blockquote></section>
+<section class="sec lesson"><h2 id="4차시-트랜잭션">4차시. 트랜잭션</h2>
+<h3 id="학습-목표_3">학습 목표</h3>
+<ul>
+<li><code>@Transactional</code>이 프록시로 동작하는 원리와 적용 범위를 설명할 수 있다.</li>
+<li><code>readOnly</code>, 롤백 규칙, 전파의 기본을 이해하고 적절히 사용할 수 있다.</li>
+</ul>
+<h3 id="설명-포인트_3">설명 포인트</h3>
+<ul>
+<li><strong>트랜잭션 = 전부 성공하거나 전부 취소되는 작업 단위.</strong> 비유: 계좌 이체 — 출금만 되고 입금이 안 되면 안 된다.</li>
+<li><strong><code>@Transactional</code>은 프록시가 감싸서 동작한다.</strong> 스프링이 Service를 상속한 가짜 객체(프록시)를 빈으로 등록 → 메서드 호출 전 <code>begin</code>, 정상 종료 시 <code>commit</code>, 예외 시 <code>rollback</code></li>
+<li>수업 규칙<ul>
+<li><strong>Service 클래스에 <code>@Transactional(readOnly = true)</code></strong>, 데이터를 바꾸는 메서드에만 <code>@Transactional</code></li>
+<li><code>readOnly = true</code>: 변경 감지 스냅샷을 만들지 않아 조회 성능이 좋아지고, 실수로 인한 변경을 막는다</li>
+</ul>
+</li>
+<li><strong>롤백 규칙:</strong> 기본은 <code>RuntimeException</code>(언체크 예외)만 롤백. 체크 예외는 커밋된다 → <code>rollbackFor</code>로 지정 가능. 2단계의 <code>BusinessException</code>은 <code>RuntimeException</code>이라 롤백된다</li>
+<li><strong>전파(Propagation) 개요:</strong> <code>REQUIRED</code>(기본, 기존 트랜잭션에 참여), <code>REQUIRES_NEW</code>(항상 새 트랜잭션, 예: 실패 로그는 남기기)</li>
+<li>⚠️ <strong>함정 3가지</strong><ol>
+<li><strong>내부 호출(self-invocation):</strong> 같은 클래스 안에서 <code>this.method()</code>로 부르면 프록시를 거치지 않아 <code>@Transactional</code>이 무시된다</li>
+<li><code>private</code> 메서드에는 적용되지 않는다</li>
+<li><code>try-catch</code>로 예외를 삼키면 롤백되지 않는다</li>
+</ol>
+</li>
+</ul>
+<h3 id="시연-예제-examples-stage3-01-jpa-basics_3">시연 (예제: <code>examples/stage3/01-jpa-basics</code>)</h3>
+<p><div class="language-java highlight"><pre><span></span><code><span class="nd">@Service</span>
+<span class="nd">@Transactional</span><span class="p">(</span><span class="n">readOnly</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">)</span><span class="w"> </span><span class="c1">// 기본은 읽기 전용</span>
+<span class="nd">@RequiredArgsConstructor</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">TransferService</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">AccountRepository</span><span class="w"> </span><span class="n">accountRepository</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@Transactional</span><span class="w"> </span><span class="c1">// 쓰기 메서드만 따로</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">transfer</span><span class="p">(</span><span class="n">Long</span><span class="w"> </span><span class="n">fromId</span><span class="p">,</span><span class="w"> </span><span class="n">Long</span><span class="w"> </span><span class="n">toId</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Account</span><span class="w"> </span><span class="n">from</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">accountRepository</span><span class="p">.</span><span class="na">findById</span><span class="p">(</span><span class="n">fromId</span><span class="p">).</span><span class="na">orElseThrow</span><span class="p">();</span>
+<span class="w">        </span><span class="n">Account</span><span class="w"> </span><span class="kd">to</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">accountRepository</span><span class="p">.</span><span class="na">findById</span><span class="p">(</span><span class="n">toId</span><span class="p">).</span><span class="na">orElseThrow</span><span class="p">();</span>
+<span class="w">        </span><span class="n">from</span><span class="p">.</span><span class="na">withdraw</span><span class="p">(</span><span class="n">amount</span><span class="p">);</span><span class="w">       </span><span class="c1">// 잔액 부족이면 IllegalStateException</span>
+<span class="w">        </span><span class="kd">to</span><span class="p">.</span><span class="na">deposit</span><span class="p">(</span><span class="n">amount</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">amount</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1_000_000</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">"1회 이체 한도 초과"</span><span class="p">);</span><span class="w"> </span><span class="c1">// 위의 출금도 함께 롤백</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+- <code>@Transactional</code>을 지우고 한도 초과 이체 → 출금만 반영되는 문제를 DB에서 확인
+- 같은 클래스의 <code>@Transactional</code>이 없는 메서드에서 <code>transfer()</code>를 호출해 내부 호출 함정을 보여 준다</p>
+<h3 id="실습-과제_3">실습 과제</h3>
+<ul>
+<li>starter의 <code>TODO</code>: <code>transfer()</code>에 알맞은 <code>@Transactional</code>을 붙이고, 잔액 부족·한도 초과 시 두 계좌 잔액이 모두 그대로인지 확인한다.</li>
+<li>체크 예외(<code>Exception</code>)를 던지도록 바꿔 보고, <code>rollbackFor = Exception.class</code> 유무에 따른 차이를 확인한다.</li>
+</ul>
+<h3 id="확인-질문_3">확인 질문</h3>
+<ol>
+<li><code>@Transactional</code>이 붙은 메서드를 같은 클래스 안에서 호출하면 어떻게 될까?</li>
+<li>조회 메서드에 <code>readOnly = true</code>를 붙이는 이유 2가지는?</li>
+<li>기본 설정에서 롤백되는 예외의 종류는?</li>
+</ol>
+<blockquote class="tip">
+<p>💡 <strong>심화 — 트랜잭션은 어디에 둘까?</strong>
+트랜잭션은 <strong>비즈니스 작업의 단위</strong>와 같아야 하므로 Service 계층에 둡니다. Repository(Spring Data JPA)의 메서드는 이미 각각 트랜잭션이 걸려 있지만, 여러 Repository 호출을 하나로 묶으려면 Service의 <code>@Transactional</code>이 필요합니다.</p>
+</blockquote></section>
+<section class="sec lesson"><h2 id="5차시-게시판을-jpa로-전환">5차시. 게시판을 JPA로 전환</h2>
+<h3 id="학습-목표_4">학습 목표</h3>
+<ul>
+<li><code>JpaRepository</code>를 상속해 2단계의 메모리 저장소를 교체할 수 있다.</li>
+<li>계층을 나눈 덕분에 Controller가 바뀌지 않는 것을 확인한다.</li>
+</ul>
+<h3 id="설명-포인트_4">설명 포인트</h3>
+<ul>
+<li><strong>2단계 회고:</strong> "3단계에서 이 클래스만 교체된다"고 했던 <code>MemberRepository</code>가 인터페이스 한 줄이 된다.</li>
+<li><code>JpaRepository&lt;엔티티, ID타입&gt;</code> 상속만으로 <code>save</code>, <code>findById</code>, <code>findAll</code>, <code>deleteById</code>, <code>existsById</code>, <code>count</code> 제공 — <strong>구현 클래스는 스프링이 자동 생성</strong></li>
+<li><code>Member</code> → 엔티티로: <code>@Entity</code>, <code>@Id @GeneratedValue</code>, <code>protected</code> 기본 생성자. 메모리 저장소용 <code>assignId()</code>는 삭제</li>
+<li>Service: 클래스에 <code>@Transactional(readOnly = true)</code>, 가입·수정·삭제에 <code>@Transactional</code></li>
+<li><strong>수정은 변경 감지로:</strong> <code>member.changeNickname()</code> 후 <code>save()</code> 호출 불필요</li>
+<li>2단계 <code>02-board</code>의 Controller·DTO·<code>ApiResponse</code>·예외 처리는 <strong>그대로 복사</strong></li>
+</ul>
+<h3 id="시연-예제-examples-stage3-02-board-jpa">시연 (예제: <code>examples/stage3/02-board-jpa</code>)</h3>
+<p><div class="language-java highlight"><pre><span></span><code><span class="c1">// Before (2단계): Map + AtomicLong 으로 직접 구현한 클래스</span>
+<span class="c1">// After (3단계): 인터페이스 선언만</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">interface</span> <span class="nc">MemberRepository</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">JpaRepository</span><span class="o">&lt;</span><span class="n">Member</span><span class="p">,</span><span class="w"> </span><span class="n">Long</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">existsByEmail</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">email</span><span class="p">);</span><span class="w"> </span><span class="c1">// 6차시: 메서드 이름으로 쿼리 생성</span>
+<span class="p">}</span>
+
+<span class="nd">@Service</span>
+<span class="nd">@Transactional</span><span class="p">(</span><span class="n">readOnly</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">)</span>
+<span class="nd">@RequiredArgsConstructor</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">MemberService</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">MemberRepository</span><span class="w"> </span><span class="n">memberRepository</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@Transactional</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">MemberResponse</span><span class="w"> </span><span class="nf">join</span><span class="p">(</span><span class="n">MemberJoinRequest</span><span class="w"> </span><span class="n">request</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span><span class="w">      </span><span class="c1">// 2단계 코드 그대로</span>
+
+<span class="w">    </span><span class="nd">@Transactional</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">MemberResponse</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="n">Long</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">MemberUpdateRequest</span><span class="w"> </span><span class="n">request</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Member</span><span class="w"> </span><span class="n">member</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getMember</span><span class="p">(</span><span class="n">id</span><span class="p">);</span>
+<span class="w">        </span><span class="n">member</span><span class="p">.</span><span class="na">changeNickname</span><span class="p">(</span><span class="n">request</span><span class="p">.</span><span class="na">nickname</span><span class="p">());</span><span class="w"> </span><span class="c1">// 변경 감지 → UPDATE 자동</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">MemberResponse</span><span class="p">.</span><span class="na">from</span><span class="p">(</span><span class="n">member</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+- 2단계 Postman 컬렉션을 그대로 실행 → 모두 통과 → <strong>앱을 재시작해도 데이터가 남는 것</strong>(<code>ddl-auto: update</code>)을 확인</p>
+<h3 id="실습-과제_4">실습 과제</h3>
+<ul>
+<li>starter의 <code>TODO</code>: <code>Post</code> 엔티티와 <code>PostRepository</code>를 JPA로 전환한다. (이 차시에서는 작성자를 아직 <code>authorId</code> 숫자 컬럼으로 둔다)</li>
+<li>2단계 Postman 컬렉션으로 게시글 API를 테스트한다.</li>
+</ul>
+<h3 id="확인-질문_4">확인 질문</h3>
+<ol>
+<li><code>MemberRepository</code> 인터페이스의 구현 클래스는 누가 만들까?</li>
+<li>회원 수정 메서드에서 <code>save()</code>를 호출하지 않아도 UPDATE가 되는 이유는?</li>
+<li>저장소를 바꿨는데 Controller를 고치지 않아도 되는 이유는?</li>
+</ol>
+<blockquote class="tip">
+<p>💡 <strong>심화 — <code>save()</code>의 두 얼굴</strong>
+<code>SimpleJpaRepository.save()</code>는 id가 <code>null</code>이면 <code>persist</code>(INSERT), 아니면 <code>merge</code>를 호출합니다. <code>merge</code>는 준영속 엔티티의 값을 영속 엔티티에 <strong>통째로 덮어써</strong> null 필드까지 반영될 수 있으므로, 수정은 변경 감지를 쓰는 것이 안전합니다.</p>
+</blockquote></section>
+<section class="sec lesson"><h2 id="6차시-쿼리-메서드와-query">6차시. 쿼리 메서드와 <code>@Query</code></h2>
+<h3 id="학습-목표_5">학습 목표</h3>
+<ul>
+<li>메서드 이름 규칙으로 조회 쿼리를 만들 수 있다.</li>
+<li>JPQL로 직접 쿼리를 작성하고 파라미터를 바인딩할 수 있다.</li>
+</ul>
+<h3 id="설명-포인트_5">설명 포인트</h3>
+<ul>
+<li>
+<p><strong>쿼리 메서드:</strong> 메서드 이름을 분석해 JPQL을 자동 생성</p>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th style="text-align: left;">메서드</th>
+<th style="text-align: left;">생성되는 조건</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>findByEmail(String email)</code></td>
+<td style="text-align: left;"><code>where email = ?</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>existsByEmail(String email)</code></td>
+<td style="text-align: left;">존재 여부 (<code>boolean</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>findByTitleContaining(String keyword)</code></td>
+<td style="text-align: left;"><code>where title like %?%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>findByMemberIdOrderByIdDesc(Long id)</code></td>
+<td style="text-align: left;">조건 + 정렬</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>countByPostId(Long postId)</code></td>
+<td style="text-align: left;">개수</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p>이름이 너무 길어지면(<code>findByTitleContainingOrContentContainingAndMemberId...</code>) → <code>@Query</code>로</p>
+</li>
+<li><strong>JPQL = 엔티티를 대상으로 하는 SQL.</strong> 테이블이 아니라 <strong>클래스·필드 이름</strong>을 쓴다 (<code>select p from Post p where p.title like ...</code>)</li>
+<li>파라미터: <code>:keyword</code> + <code>@Param("keyword")</code></li>
+<li>수정·삭제 JPQL은 <code>@Modifying</code> 필요. <strong>영속성 컨텍스트를 거치지 않으므로</strong> <code>clearAutomatically = true</code> 권장</li>
+<li>반환 타입: 단건 <code>Optional&lt;T&gt;</code>, 여러 건 <code>List&lt;T&gt;</code></li>
+</ul>
+<h3 id="시연-예제-examples-stage3-02-board-jpa_1">시연 (예제: <code>examples/stage3/02-board-jpa</code>)</h3>
+<p><div class="language-java highlight"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">interface</span> <span class="nc">PostRepository</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">JpaRepository</span><span class="o">&lt;</span><span class="n">Post</span><span class="p">,</span><span class="w"> </span><span class="n">Long</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Post</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">findByMemberIdOrderByIdDesc</span><span class="p">(</span><span class="n">Long</span><span class="w"> </span><span class="n">memberId</span><span class="p">);</span>
+
+<span class="w">    </span><span class="nd">@Query</span><span class="p">(</span><span class="s">"""</span>
+<span class="s">            select p from Post p</span>
+<span class="s">            where p.title like concat('%', :keyword, '%')</span>
+<span class="s">               or p.content like concat('%', :keyword, '%')</span>
+<span class="s">            order by p.id desc</span>
+<span class="s">            """</span><span class="p">)</span>
+<span class="w">    </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Post</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">search</span><span class="p">(</span><span class="nd">@Param</span><span class="p">(</span><span class="s">"keyword"</span><span class="p">)</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">keyword</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+- 로그에서 생성된 SQL을 확인하고, JPQL의 <code>Post</code>(클래스)가 SQL의 <code>post</code>(테이블)로 바뀌는 것을 보여 준다.
+- 필드 이름 오타(<code>findByTitel</code>) → <strong>앱 시작 시점에 에러</strong>가 나는 것을 보여 준다(쿼리 검증).</p>
+<h3 id="실습-과제_5">실습 과제</h3>
+<ul>
+<li>starter의 <code>TODO</code>: <code>MemberRepository.findByEmail()</code>을 추가하고, 2단계의 메모리 필터링 검색을 <code>PostRepository.search()</code>로 바꾼다.</li>
+<li>작성자별 게시글 수를 세는 쿼리 메서드를 만든다.</li>
+</ul>
+<h3 id="확인-질문_5">확인 질문</h3>
+<ol>
+<li>JPQL과 SQL의 가장 큰 차이는?</li>
+<li>쿼리 메서드 이름에 오타가 있으면 언제 에러가 날까?</li>
+<li><code>@Modifying</code> 벌크 연산 후 영속성 컨텍스트를 비워야 하는 이유는?</li>
+</ol>
+<blockquote class="tip">
+<p>💡 <strong>심화 — 동적 쿼리는 어떻게?</strong>
+검색 조건이 있을 때만 <code>where</code>에 넣는 동적 쿼리는 JPQL 문자열로는 지저분해집니다. 실무에서는 <strong>Querydsl</strong>이나 Spring Data의 <code>Specification</code>을 많이 씁니다. 6단계 프로젝트에서 필요하면 도입을 검토합니다.</p>
+</blockquote></section>
+<section class="sec lesson"><h2 id="7차시-auditing">7차시. Auditing</h2>
+<h3 id="학습-목표_6">학습 목표</h3>
+<ul>
+<li>생성일·수정일을 공통 부모 클래스와 Auditing으로 자동 관리할 수 있다.</li>
+</ul>
+<h3 id="설명-포인트_6">설명 포인트</h3>
+<ul>
+<li>모든 테이블에 <code>created_at</code>, <code>updated_at</code>이 필요하다 → 엔티티마다 반복 작성 X</li>
+<li><strong><code>@MappedSuperclass</code>:</strong> 테이블은 만들지 않고 필드만 자식 엔티티에 물려주는 부모 클래스</li>
+<li><strong>Spring Data JPA Auditing</strong><ul>
+<li><code>@EnableJpaAuditing</code>(설정 클래스)</li>
+<li><code>@EntityListeners(AuditingEntityListener.class)</code></li>
+<li><code>@CreatedDate</code>, <code>@LastModifiedDate</code></li>
+</ul>
+</li>
+<li>2단계 <code>Post</code>에서 직접 넣던 <code>LocalDateTime.now()</code> 코드가 사라진다</li>
+<li>4단계 예고: <code>@CreatedBy</code>(작성자 자동 기록)는 로그인 사용자 정보가 필요하므로 시큐리티 이후에</li>
+</ul>
+<h3 id="시연-예제-examples-stage3-02-board-jpa_2">시연 (예제: <code>examples/stage3/02-board-jpa</code>)</h3>
+<p><div class="language-java highlight"><pre><span></span><code><span class="nd">@Getter</span>
+<span class="nd">@MappedSuperclass</span><span class="w">                                   </span><span class="c1">// 테이블 X, 필드만 상속</span>
+<span class="nd">@EntityListeners</span><span class="p">(</span><span class="n">AuditingEntityListener</span><span class="p">.</span><span class="na">class</span><span class="p">)</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">abstract</span><span class="w"> </span><span class="kd">class</span> <span class="nc">BaseTimeEntity</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="nd">@CreatedDate</span>
+<span class="w">    </span><span class="nd">@Column</span><span class="p">(</span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="n">updatable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">LocalDateTime</span><span class="w"> </span><span class="n">createdAt</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@LastModifiedDate</span>
+<span class="w">    </span><span class="nd">@Column</span><span class="p">(</span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">LocalDateTime</span><span class="w"> </span><span class="n">updatedAt</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nd">@Configuration</span>
+<span class="nd">@EnableJpaAuditing</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">JpaConfig</span><span class="w"> </span><span class="p">{</span>
+<span class="p">}</span>
+
+<span class="nd">@Entity</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Post</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">BaseTimeEntity</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+- 게시글 수정 후 <code>updated_at</code>만 바뀌고 <code>created_at</code>은 그대로인지 DB에서 확인</p>
+<h3 id="실습-과제_6">실습 과제</h3>
+<ul>
+<li>starter의 <code>TODO</code>: <code>Member</code>도 <code>BaseTimeEntity</code>를 상속하게 하고, <code>MemberResponse</code>에 <code>createdAt</code>을 추가한다.</li>
+</ul>
+<h3 id="확인-질문_6">확인 질문</h3>
+<ol>
+<li><code>@MappedSuperclass</code>와 <code>@Entity</code> 상속의 차이는?</li>
+<li><code>createdAt</code>에 <code>updatable = false</code>를 주는 이유는?</li>
+</ol>
+<blockquote class="tip">
+<p>💡 <strong>심화 — <code>@EnableJpaAuditing</code> 위치</strong>
+메인 애플리케이션 클래스에 붙이면 <code>@WebMvcTest</code> 같은 슬라이스 테스트에서 JPA 빈이 없어 오류가 날 수 있습니다. 그래서 별도 <code>@Configuration</code> 클래스(<code>JpaConfig</code>)에 둡니다.</p>
+</blockquote></section>
+<section class="sec lesson"><h2 id="8차시-연관관계-기초-manytoone">8차시. 연관관계 기초 (<code>@ManyToOne</code>)</h2>
+<h3 id="학습-목표_7">학습 목표</h3>
+<ul>
+<li>외래 키를 객체 참조로 매핑할 수 있다.</li>
+<li><code>@ManyToOne</code>에 지연 로딩을 기본으로 적용할 수 있다.</li>
+</ul>
+<h3 id="설명-포인트_7">설명 포인트</h3>
+<ul>
+<li><strong>2단계 회고:</strong> <code>Post.authorId</code>(숫자) → <code>Post.member</code>(객체). <code>post.getMember().getNickname()</code>처럼 객체 그래프를 탐색한다.</li>
+<li><strong>다대일(N:1):</strong> 게시글 여러 개 → 회원 한 명. 외래 키는 항상 <strong>N 쪽 테이블</strong>(<code>post.member_id</code>)에 있다.</li>
+<li><code>@ManyToOne</code> + <code>@JoinColumn(name = "member_id")</code></li>
+<li>⚠️ <strong><code>@ManyToOne</code>의 기본 fetch는 <code>EAGER</code>(즉시 로딩)</strong> → 게시글만 조회해도 회원을 함께 조회 → N+1의 원인. <strong>항상 <code>fetch = FetchType.LAZY</code></strong></li>
+<li><strong>단방향부터 시작:</strong> <code>Post → Member</code>만 있으면 대부분 충분하다. <code>Member.getPosts()</code>가 꼭 필요할 때만 양방향(9차시)</li>
+</ul>
+<h3 id="시연-예제-examples-stage3-02-board-jpa_3">시연 (예제: <code>examples/stage3/02-board-jpa</code>)</h3>
+<p><div class="language-java highlight"><pre><span></span><code><span class="nd">@Entity</span>
+<span class="nd">@Getter</span>
+<span class="nd">@NoArgsConstructor</span><span class="p">(</span><span class="n">access</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AccessLevel</span><span class="p">.</span><span class="na">PROTECTED</span><span class="p">)</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Post</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">BaseTimeEntity</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="nd">@Id</span><span class="w"> </span><span class="nd">@GeneratedValue</span><span class="p">(</span><span class="n">strategy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GenerationType</span><span class="p">.</span><span class="na">IDENTITY</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Long</span><span class="w"> </span><span class="n">id</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@ManyToOne</span><span class="p">(</span><span class="n">fetch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FetchType</span><span class="p">.</span><span class="na">LAZY</span><span class="p">,</span><span class="w"> </span><span class="n">optional</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span><span class="w"> </span><span class="c1">// 기본값 EAGER → 반드시 LAZY</span>
+<span class="w">    </span><span class="nd">@JoinColumn</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"member_id"</span><span class="p">,</span><span class="w"> </span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Member</span><span class="w"> </span><span class="n">member</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@Column</span><span class="p">(</span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">title</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@Column</span><span class="p">(</span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="n">columnDefinition</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"TEXT"</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">content</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">Post</span><span class="p">(</span><span class="n">Member</span><span class="w"> </span><span class="n">member</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">title</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">content</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// PostService.create</span>
+<span class="n">Member</span><span class="w"> </span><span class="n">author</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">memberRepository</span><span class="p">.</span><span class="na">findById</span><span class="p">(</span><span class="n">request</span><span class="p">.</span><span class="na">authorId</span><span class="p">())</span>
+<span class="w">        </span><span class="p">.</span><span class="na">orElseThrow</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">BusinessException</span><span class="p">(</span><span class="n">ErrorCode</span><span class="p">.</span><span class="na">MEMBER_NOT_FOUND</span><span class="p">));</span>
+<span class="n">Post</span><span class="w"> </span><span class="n">post</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">postRepository</span><span class="p">.</span><span class="na">save</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Post</span><span class="p">(</span><span class="n">author</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="na">title</span><span class="p">(),</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="na">content</span><span class="p">()));</span>
+</code></pre></div>
+- DDL에서 <code>foreign key (member_id) references member</code> 생성 확인
+- <code>PostResponse.from(post)</code>에서 <code>post.getMember().getNickname()</code> 호출 시 SELECT가 추가로 나가는 것을 로그로 보고 11·12차시로 연결</p>
+<h3 id="실습-과제_7">실습 과제</h3>
+<ul>
+<li>starter의 <code>TODO</code>: <code>Post</code>의 <code>authorId</code>를 <code>Member member</code> 연관관계로 바꾸고 <code>PostResponse</code>를 수정한다.</li>
+<li>게시글이 있는 회원을 삭제하면 어떤 에러가 나는지 확인한다. (외래 키 제약)</li>
+</ul>
+<h3 id="확인-질문_7">확인 질문</h3>
+<ol>
+<li>게시글과 회원의 관계에서 외래 키는 어느 테이블에 있을까?</li>
+<li><code>@ManyToOne</code>의 기본 fetch 전략과, 수업에서 LAZY로 바꾸는 이유는?</li>
+<li>게시글이 있는 회원을 삭제할 수 없는 이유는? 어떻게 처리할까?</li>
+</ol>
+<blockquote class="tip">
+<p>💡 <strong>심화 — 회원 탈퇴와 게시글</strong>
+선택지: ① 게시글이 있으면 탈퇴 불가(409), ② 게시글을 함께 삭제, ③ 회원을 실제 삭제하지 않고 <code>deleted</code> 플래그만 바꾸는 <strong>소프트 삭제</strong>. 실무에서는 ③을 많이 쓰며, 수업 예제는 ①을 택합니다.</p>
+</blockquote></section>
+<section class="sec lesson"><h2 id="9차시-양방향과-onetomany-댓글">9차시. 양방향과 <code>@OneToMany</code> — 댓글</h2>
+<h3 id="학습-목표_8">학습 목표</h3>
+<ul>
+<li>연관관계의 주인과 <code>mappedBy</code>를 설명할 수 있다.</li>
+<li>cascade, orphanRemoval로 부모와 자식의 생명주기를 묶을 수 있다.</li>
+</ul>
+<h3 id="설명-포인트_8">설명 포인트</h3>
+<ul>
+<li><strong>댓글 도메인:</strong> <code>Comment</code>는 <code>Post</code>(N:1)와 <code>Member</code>(N:1)에 속한다.</li>
+<li><strong>양방향 매핑:</strong> <code>Post.comments</code>(<code>@OneToMany</code>) ↔ <code>Comment.post</code>(<code>@ManyToOne</code>)</li>
+<li><strong>연관관계의 주인 = 외래 키를 관리하는 쪽 = <code>@ManyToOne</code> 쪽.</strong> 반대쪽은 <code>mappedBy</code>로 "나는 읽기 전용"이라고 표시<ul>
+<li>⚠️ <code>post.getComments().add(comment)</code>만 하고 <code>comment.post</code>를 안 넣으면 외래 키가 null → <strong>편의 메서드</strong>로 양쪽을 함께 설정</li>
+</ul>
+</li>
+<li><strong>cascade = ALL + orphanRemoval = true:</strong> 게시글을 지우면 댓글도 삭제, 목록에서 빠진 댓글도 삭제. <strong>부모 하나만 자식을 소유할 때만</strong> 사용 (댓글은 게시글 소유 O, 회원은 게시글 소유 X)</li>
+<li>컬렉션은 필드에서 바로 초기화: <code>private final List&lt;Comment&gt; comments = new ArrayList&lt;&gt;();</code></li>
+</ul>
+<h3 id="시연-예제-examples-stage3-02-board-jpa_4">시연 (예제: <code>examples/stage3/02-board-jpa</code>)</h3>
+<p><div class="language-java highlight"><pre><span></span><code><span class="nd">@Entity</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Post</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">BaseTimeEntity</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="w">    </span><span class="nd">@OneToMany</span><span class="p">(</span><span class="n">mappedBy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"post"</span><span class="p">,</span><span class="w"> </span><span class="n">cascade</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CascadeType</span><span class="p">.</span><span class="na">ALL</span><span class="p">,</span><span class="w"> </span><span class="n">orphanRemoval</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Comment</span><span class="o">&gt;</span><span class="w"> </span><span class="n">comments</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Comment</span><span class="w"> </span><span class="nf">addComment</span><span class="p">(</span><span class="n">Member</span><span class="w"> </span><span class="n">author</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">content</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="c1">// 편의 메서드</span>
+<span class="w">        </span><span class="n">Comment</span><span class="w"> </span><span class="n">comment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Comment</span><span class="p">(</span><span class="k">this</span><span class="p">,</span><span class="w"> </span><span class="n">author</span><span class="p">,</span><span class="w"> </span><span class="n">content</span><span class="p">);</span>
+<span class="w">        </span><span class="n">comments</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">comment</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">comment</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="nd">@Entity</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Comment</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">BaseTimeEntity</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Id</span><span class="w"> </span><span class="nd">@GeneratedValue</span><span class="p">(</span><span class="n">strategy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GenerationType</span><span class="p">.</span><span class="na">IDENTITY</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Long</span><span class="w"> </span><span class="n">id</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@ManyToOne</span><span class="p">(</span><span class="n">fetch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FetchType</span><span class="p">.</span><span class="na">LAZY</span><span class="p">,</span><span class="w"> </span><span class="n">optional</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
+<span class="w">    </span><span class="nd">@JoinColumn</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"post_id"</span><span class="p">,</span><span class="w"> </span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Post</span><span class="w"> </span><span class="n">post</span><span class="p">;</span><span class="w">               </span><span class="c1">// 연관관계의 주인</span>
+
+<span class="w">    </span><span class="nd">@ManyToOne</span><span class="p">(</span><span class="n">fetch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FetchType</span><span class="p">.</span><span class="na">LAZY</span><span class="p">,</span><span class="w"> </span><span class="n">optional</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
+<span class="w">    </span><span class="nd">@JoinColumn</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"member_id"</span><span class="p">,</span><span class="w"> </span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Member</span><span class="w"> </span><span class="n">member</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@Column</span><span class="p">(</span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">500</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">content</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+- <code>POST /api/posts/{postId}/comments</code> → 게시글 삭제 → 댓글도 함께 DELETE 되는 SQL 확인</p>
+<h3 id="실습-과제_8">실습 과제</h3>
+<ul>
+<li>starter의 <code>TODO</code>: 댓글 목록(<code>GET /api/posts/{postId}/comments</code>)과 삭제(<code>DELETE /api/comments/{id}</code>) API를 완성한다.</li>
+<li><code>cascade</code>를 빼고 댓글이 있는 게시글을 삭제해 보고 에러를 확인한다.</li>
+</ul>
+<h3 id="확인-질문_8">확인 질문</h3>
+<ol>
+<li>연관관계의 주인은 어느 쪽이며, 그 이유는?</li>
+<li><code>mappedBy</code> 쪽 컬렉션에만 값을 넣으면 DB에 어떻게 저장될까?</li>
+<li><code>Member</code>에 <code>posts</code>를 <code>cascade = ALL</code>로 두면 위험한 이유는?</li>
+</ol>
+<blockquote class="tip">
+<p>💡 <strong>심화 — 양방향은 꼭 필요할 때만</strong>
+양방향은 편의 메서드 관리, JSON 직렬화 무한 루프(엔티티를 그대로 응답할 때), 의도치 않은 지연 로딩 같은 비용이 있습니다. 댓글 목록은 <code>commentRepository.findByPostId()</code>로도 충분하므로, 양방향은 "부모와 함께 저장·삭제"처럼 생명주기를 묶을 때 선택합니다.</p>
+</blockquote></section>
+<section class="sec lesson"><h2 id="10차시-erd-설계와-좋아요">10차시. ERD 설계와 좋아요</h2>
+<h3 id="학습-목표_9">학습 목표</h3>
+<ul>
+<li>요구사항에서 ERD를 도출하고, 다대다 관계를 중간 엔티티로 풀 수 있다.</li>
+<li>유니크 제약으로 중복 데이터를 막을 수 있다.</li>
+</ul>
+<h3 id="설명-포인트_9">설명 포인트</h3>
+<ul>
+<li><strong>ERD 그리는 순서:</strong> ① 명사 찾기(회원, 게시글, 댓글, 좋아요) → ② 관계와 개수(1:N, N:M) → ③ 속성 → ④ 제약(필수, 유일)</li>
+<li><strong>다대다(N:M):</strong> 회원 ↔ 게시글의 좋아요. <code>@ManyToMany</code>는 중간 테이블에 컬럼(누른 시각 등)을 추가할 수 없어 실무에서 쓰지 않는다 → <strong>중간 엔티티 <code>PostLike</code></strong>로 1:N + N:1</li>
+<li><strong>같은 회원이 같은 글에 두 번 좋아요 금지:</strong> ① Service에서 <code>existsByPostIdAndMemberId</code> 검사 + ② DB 유니크 제약 <code>@UniqueConstraint(columnNames = {"post_id", "member_id"})</code> — 동시 요청은 ①만으로 막을 수 없다</li>
+<li>좋아요 수: <code>countByPostId()</code> (12차시에서 목록 조회 시 성능 문제로 연결)</li>
+<li>사전 과제 안내: <strong>미니 프로젝트 ERD를 이 순서로 직접 그려 15차시에 제출</strong></li>
+</ul>
+<h3 id="시연-예제-examples-stage3-02-board-jpa_5">시연 (예제: <code>examples/stage3/02-board-jpa</code>)</h3>
+<p><div class="language-java highlight"><pre><span></span><code><span class="nd">@Entity</span>
+<span class="nd">@Table</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"post_like"</span><span class="p">,</span>
+<span class="w">       </span><span class="n">uniqueConstraints</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nd">@UniqueConstraint</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"uk_post_like_post_member"</span><span class="p">,</span>
+<span class="w">                                             </span><span class="n">columnNames</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s">"post_id"</span><span class="p">,</span><span class="w"> </span><span class="s">"member_id"</span><span class="p">}))</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">PostLike</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Id</span><span class="w"> </span><span class="nd">@GeneratedValue</span><span class="p">(</span><span class="n">strategy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GenerationType</span><span class="p">.</span><span class="na">IDENTITY</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Long</span><span class="w"> </span><span class="n">id</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@ManyToOne</span><span class="p">(</span><span class="n">fetch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FetchType</span><span class="p">.</span><span class="na">LAZY</span><span class="p">,</span><span class="w"> </span><span class="n">optional</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
+<span class="w">    </span><span class="nd">@JoinColumn</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"post_id"</span><span class="p">,</span><span class="w"> </span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Post</span><span class="w"> </span><span class="n">post</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@ManyToOne</span><span class="p">(</span><span class="n">fetch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FetchType</span><span class="p">.</span><span class="na">LAZY</span><span class="p">,</span><span class="w"> </span><span class="n">optional</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
+<span class="w">    </span><span class="nd">@JoinColumn</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"member_id"</span><span class="p">,</span><span class="w"> </span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Member</span><span class="w"> </span><span class="n">member</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@CreatedDate</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">LocalDateTime</span><span class="w"> </span><span class="n">createdAt</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c1">// PostLikeService.like</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">postLikeRepository</span><span class="p">.</span><span class="na">existsByPostIdAndMemberId</span><span class="p">(</span><span class="n">postId</span><span class="p">,</span><span class="w"> </span><span class="n">memberId</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">BusinessException</span><span class="p">(</span><span class="n">ErrorCode</span><span class="p">.</span><span class="na">ALREADY_LIKED</span><span class="p">);</span><span class="w"> </span><span class="c1">// 409</span>
+<span class="p">}</span>
+<span class="n">postLikeRepository</span><span class="p">.</span><span class="na">save</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">PostLike</span><span class="p">(</span><span class="n">post</span><span class="p">,</span><span class="w"> </span><span class="n">member</span><span class="p">));</span>
+</code></pre></div>
+- 같은 요청을 두 번 → 두 번째는 409. DB에 직접 INSERT를 두 번 시도해 유니크 제약 오류도 보여 준다.</p>
+<h3 id="실습-과제_9">실습 과제</h3>
+<ul>
+<li>starter의 <code>TODO</code>: 좋아요 취소(<code>DELETE /api/posts/{postId}/likes?memberId=</code>)를 완성한다. 누르지 않은 글이면 404 <code>LIKE_NOT_FOUND</code>.</li>
+<li>게시글 단건 조회 응답에 <code>likeCount</code>를 추가한다.</li>
+<li><strong>사전 과제 시작:</strong> 미니 프로젝트 후보 주제 2개와 각 주제의 핵심 엔티티를 적어 온다.</li>
+</ul>
+<h3 id="확인-질문_9">확인 질문</h3>
+<ol>
+<li><code>@ManyToMany</code> 대신 중간 엔티티를 쓰는 이유는?</li>
+<li>Service의 중복 검사만으로 중복 좋아요를 완벽히 막을 수 없는 이유는?</li>
+<li>회원·게시글·좋아요 중 외래 키를 가진 테이블은?</li>
+</ol>
+<blockquote class="tip">
+<p>💡 <strong>심화 — 좋아요 수를 컬럼으로 저장한다면?</strong>
+목록마다 <code>count</code> 쿼리를 날리는 대신 <code>post.like_count</code> 컬럼을 두고 증감할 수 있습니다. 조회는 빨라지지만 동시에 여러 명이 누르면 값이 틀어질 수 있어 <code>update post set like_count = like_count + 1</code> 같은 원자적 쿼리나 락이 필요합니다.</p>
+</blockquote></section>
+<section class="sec lesson"><h2 id="11차시-지연-로딩-프록시-osiv">11차시. 지연 로딩·프록시·OSIV</h2>
+<h3 id="학습-목표_10">학습 목표</h3>
+<ul>
+<li>지연 로딩과 프록시의 동작을 설명할 수 있다.</li>
+<li><code>LazyInitializationException</code>의 원인을 이해하고 OSIV를 끈 상태에서 올바르게 코드를 작성할 수 있다.</li>
+</ul>
+<h3 id="설명-포인트_10">설명 포인트</h3>
+<ul>
+<li><strong>프록시 = 진짜 엔티티 대신 들어 있는 가짜 객체.</strong> <code>post.getMember()</code>는 프록시를 반환하고, <code>getNickname()</code>처럼 <strong>실제 값을 쓰는 순간</strong> SELECT가 나간다.<ul>
+<li>비유: 택배 보관함 번호표. 실제 물건(데이터)은 열어 볼 때 꺼내 온다.</li>
+<li><code>getId()</code>는 프록시가 이미 알고 있어 SELECT가 나가지 않는다.</li>
+</ul>
+</li>
+<li><strong><code>LazyInitializationException</code>:</strong> 트랜잭션(영속성 컨텍스트)이 끝난 뒤 프록시를 초기화하려 할 때 발생</li>
+<li><strong>OSIV(Open Session In View):</strong> 영속성 컨텍스트를 HTTP 응답이 끝날 때까지 열어 두는 기능. 스프링 부트 기본값 <code>true</code>(시작 시 WARN 로그)<ul>
+<li>켜면: Controller에서도 지연 로딩 가능하지만 <strong>DB 커넥션을 오래 붙잡아</strong> 트래픽이 많을 때 커넥션 부족</li>
+<li><strong>수업 규칙: <code>spring.jpa.open-in-view: false</code></strong> → 엔티티 → DTO 변환은 <strong>Service의 트랜잭션 안에서</strong> 끝낸다</li>
+</ul>
+</li>
+<li>2단계의 "Service가 DTO를 반환한다" 규칙이 여기서 빛을 발한다</li>
+</ul>
+<h3 id="시연-예제-examples-stage3-02-board-jpa_6">시연 (예제: <code>examples/stage3/02-board-jpa</code>)</h3>
+<p><div class="language-java highlight"><pre><span></span><code><span class="c1">// ❌ Controller 에서 엔티티를 받아 변환 (OSIV false 면 예외)</span>
+<span class="nd">@GetMapping</span><span class="p">(</span><span class="s">"/{id}"</span><span class="p">)</span>
+<span class="kd">public</span><span class="w"> </span><span class="n">ApiResponse</span><span class="o">&lt;</span><span class="n">PostResponse</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="nd">@PathVariable</span><span class="w"> </span><span class="n">Long</span><span class="w"> </span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">Post</span><span class="w"> </span><span class="n">post</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">postService</span><span class="p">.</span><span class="na">findEntity</span><span class="p">(</span><span class="n">id</span><span class="p">);</span><span class="w">           </span><span class="c1">// 트랜잭션 종료</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">ApiResponse</span><span class="p">.</span><span class="na">ok</span><span class="p">(</span><span class="n">PostResponse</span><span class="p">.</span><span class="na">from</span><span class="p">(</span><span class="n">post</span><span class="p">));</span><span class="w">   </span><span class="c1">// post.getMember().getNickname() → LazyInitializationException</span>
+<span class="p">}</span>
+
+<span class="c1">// ✅ Service 트랜잭션 안에서 DTO 로 변환</span>
+<span class="nd">@Transactional</span><span class="p">(</span><span class="n">readOnly</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">)</span>
+<span class="kd">public</span><span class="w"> </span><span class="n">PostResponse</span><span class="w"> </span><span class="nf">findById</span><span class="p">(</span><span class="n">Long</span><span class="w"> </span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">Post</span><span class="w"> </span><span class="n">post</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getPost</span><span class="p">(</span><span class="n">id</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">PostResponse</span><span class="p">.</span><span class="na">from</span><span class="p">(</span><span class="n">post</span><span class="p">);</span><span class="w"> </span><span class="c1">// 트랜잭션 안이므로 지연 로딩 OK</span>
+<span class="p">}</span>
+</code></pre></div>
+- <code>open-in-view</code>를 <code>true</code>/<code>false</code>로 바꿔 ❌ 코드의 결과를 비교하고, 시작 로그의 OSIV 경고를 함께 확인한다.
+- <code>post.getMember().getClass()</code>를 로그로 찍어 <code>Member$HibernateProxy...</code> 확인</p>
+<h3 id="실습-과제_10">실습 과제</h3>
+<ul>
+<li>starter의 일부러 잘못된 <code>TODO</code> 코드에서 <code>LazyInitializationException</code>을 재현하고, Service에서 DTO로 변환하도록 고친다.</li>
+</ul>
+<h3 id="확인-질문_10">확인 질문</h3>
+<ol>
+<li><code>post.getMember()</code>만 호출했을 때와 <code>post.getMember().getNickname()</code>까지 호출했을 때 SQL 차이는?</li>
+<li><code>LazyInitializationException</code>이 나는 조건은?</li>
+<li>OSIV를 끄는 이유는?</li>
+</ol>
+<blockquote class="tip">
+<p>💡 <strong>심화 — 엔티티를 그대로 JSON으로 응답하면?</strong>
+Jackson이 프록시 객체를 직렬화하려다 오류가 나거나, 양방향 관계에서 무한 루프가 생깁니다. 응답은 항상 DTO로 내보낸다는 2단계 규칙이 이런 문제를 원천 차단합니다.</p>
+</blockquote></section>
+<section class="sec lesson"><h2 id="12차시-n-1-문제와-해결">12차시. N+1 문제와 해결</h2>
+<h3 id="학습-목표_11">학습 목표</h3>
+<ul>
+<li>N+1 문제가 발생하는 상황을 재현하고 SQL 로그로 확인할 수 있다.</li>
+<li>fetch join, <code>@EntityGraph</code>, batch size로 해결하고 각각의 특징을 비교할 수 있다.</li>
+</ul>
+<h3 id="설명-포인트_11">설명 포인트</h3>
+<ul>
+<li><strong>N+1 = 목록 조회 쿼리 1번 + 목록 개수(N)만큼 연관 엔티티 조회 쿼리.</strong> 게시글 10개 목록 → 작성자 조회 10번 → 총 11번<ul>
+<li>비유: 반 학생 30명의 보호자 연락처를 알려고 학생마다 따로 전화하는 것 vs 명단을 한 번에 받는 것</li>
+</ul>
+</li>
+<li>
+<p>LAZY로 바꿔도 <strong>DTO 변환 시점에 결국 N번</strong> 나간다 → LAZY는 N+1을 "미룰" 뿐, 해결책은 아래 3가지</p>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th style="text-align: left;">방법</th>
+<th style="text-align: left;">사용법</th>
+<th style="text-align: left;">특징</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>fetch join</strong></td>
+<td style="text-align: left;"><code>@Query("select p from Post p join fetch p.member")</code></td>
+<td style="text-align: left;">SQL 1번. JPQL을 직접 작성</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>@EntityGraph</code></strong></td>
+<td style="text-align: left;"><code>@EntityGraph(attributePaths = "member")</code></td>
+<td style="text-align: left;">쿼리 메서드에 애너테이션만. 내부적으로 left join fetch</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>batch size</strong></td>
+<td style="text-align: left;"><code>default_batch_fetch_size: 100</code></td>
+<td style="text-align: left;"><code>where id in (?, ?, ...)</code>로 묶어서 조회. 컬렉션·페이징에 유리</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p>⚠️ <strong>컬렉션(<code>@OneToMany</code>) fetch join + 페이징 금지:</strong> 전체 데이터를 메모리로 가져와 페이징한다(Hibernate 경고 <code>HHH90003004</code>). 컬렉션은 batch size로 해결</p>
+</li>
+<li>좋아요 수·댓글 수처럼 개수만 필요하면 <strong><code>count</code> 쿼리를 한 번에 묶거나</strong> DTO 조회(JPQL <code>select new ...</code>)로</li>
+</ul>
+<h3 id="시연-예제-examples-stage3-02-board-jpa_7">시연 (예제: <code>examples/stage3/02-board-jpa</code>)</h3>
+<p><div class="language-java highlight"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">interface</span> <span class="nc">PostRepository</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">JpaRepository</span><span class="o">&lt;</span><span class="n">Post</span><span class="p">,</span><span class="w"> </span><span class="n">Long</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="c1">// ❌ 기본 findAll() → 게시글 N개면 member 조회 N번 추가</span>
+
+<span class="w">    </span><span class="c1">// ✅ 방법 1: fetch join</span>
+<span class="w">    </span><span class="nd">@Query</span><span class="p">(</span><span class="s">"select p from Post p join fetch p.member order by p.id desc"</span><span class="p">)</span>
+<span class="w">    </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Post</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">findAllWithMember</span><span class="p">();</span>
+
+<span class="w">    </span><span class="c1">// ✅ 방법 2: @EntityGraph</span>
+<span class="w">    </span><span class="nd">@EntityGraph</span><span class="p">(</span><span class="n">attributePaths</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"member"</span><span class="p">)</span>
+<span class="w">    </span><span class="n">Page</span><span class="o">&lt;</span><span class="n">Post</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">findByTitleContaining</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">keyword</span><span class="p">,</span><span class="w"> </span><span class="n">Pageable</span><span class="w"> </span><span class="n">pageable</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spring</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">jpa</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">properties</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">hibernate</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">default_batch_fetch_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100</span><span class="w">   </span><span class="c1"># ✅ 방법 3: 지연 로딩을 IN 쿼리로 묶기</span>
+</code></pre></div>
+- 게시글 10개 + 작성자 5명 데이터에서 SQL 로그 개수를 <strong>해결 전 11번 → 해결 후 1~2번</strong>으로 비교한다. (<code>spring.jpa.properties.hibernate.generate_statistics: true</code>로 쿼리 수 통계 확인)</p>
+<h3 id="실습-과제_11">실습 과제</h3>
+<ul>
+<li>starter의 <code>TODO</code>: 게시글 목록 API의 N+1을 재현해 쿼리 수를 세고, <code>@EntityGraph</code>로 해결한다.</li>
+<li>댓글 목록 API(댓글 → 작성자)의 N+1도 찾아 해결한다.</li>
+</ul>
+<h3 id="확인-질문_11">확인 질문</h3>
+<ol>
+<li>N+1에서 "1"과 "N"은 각각 어떤 쿼리일까?</li>
+<li>지연 로딩(LAZY)만으로 N+1이 해결되지 않는 이유는?</li>
+<li>컬렉션을 fetch join하면서 페이징하면 안 되는 이유는?</li>
+</ol>
+<blockquote class="tip">
+<p>💡 <strong>심화 — Hibernate 6+의 fetch join과 <code>distinct</code></strong>
+예전에는 컬렉션을 fetch join하면 부모 행이 중복되어 <code>select distinct</code>가 필요했습니다. Hibernate 6부터는 엔티티 중복을 자동으로 제거하므로 <code>distinct</code>를 쓰지 않아도 됩니다. 인터넷의 Boot 2 예제와 다른 점입니다.</p>
+</blockquote></section>
+<section class="sec lesson"><h2 id="13차시-페이징과-정렬">13차시. 페이징과 정렬</h2>
+<h3 id="학습-목표_12">학습 목표</h3>
+<ul>
+<li><code>Pageable</code>로 페이지·크기·정렬을 받아 조회할 수 있다.</li>
+<li><code>Page</code>와 <code>Slice</code>의 차이를 알고, 공통 페이징 응답 DTO를 만들 수 있다.</li>
+</ul>
+<h3 id="설명-포인트_12">설명 포인트</h3>
+<ul>
+<li><strong>왜 페이징?</strong> 게시글이 10만 개일 때 <code>findAll()</code> → 메모리 부족, 느린 응답</li>
+<li><code>GET /api/posts?page=0&amp;size=10&amp;sort=createdAt,desc</code> → 컨트롤러에서 <strong><code>Pageable</code></strong> 매개변수로 자동 바인딩 (<code>page</code>는 <strong>0부터</strong>)</li>
+<li><code>@PageableDefault(size = 10, sort = "createdAt", direction = DESC)</code>로 기본값</li>
+<li>
+<p>반환 타입</p>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th style="text-align: left;">타입</th>
+<th style="text-align: left;">추가 쿼리</th>
+<th style="text-align: left;">제공 정보</th>
+<th style="text-align: left;">어울리는 화면</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>Page&lt;T&gt;</code></td>
+<td style="text-align: left;"><code>count</code> 쿼리 1번 더</td>
+<td style="text-align: left;">전체 개수, 전체 페이지 수</td>
+<td style="text-align: left;">페이지 번호 버튼</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Slice&lt;T&gt;</code></td>
+<td style="text-align: left;">없음 (size+1개 조회)</td>
+<td style="text-align: left;">다음 페이지 존재 여부</td>
+<td style="text-align: left;">무한 스크롤</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p><code>Page</code>를 그대로 JSON으로 내보내면 구조가 길고 불안정 → <strong><code>PageResponse&lt;T&gt;</code></strong> 로 필요한 것만</p>
+</li>
+<li>⚠️ 정렬 필드는 사용자 입력이므로 엔티티에 없는 이름이면 오류 → 허용 목록으로 제한하는 것도 고려</li>
+<li>검색 + 페이징: <code>findByTitleContaining(keyword, pageable)</code>, <code>@Query</code> 사용 시 <code>countQuery</code> 분리</li>
+</ul>
+<h3 id="시연-예제-examples-stage3-02-board-jpa_8">시연 (예제: <code>examples/stage3/02-board-jpa</code>)</h3>
+<p><div class="language-java highlight"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">record</span> <span class="nc">PageResponse</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">content</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">page</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">size</span><span class="p">,</span>
+<span class="w">                              </span><span class="kt">long</span><span class="w"> </span><span class="n">totalElements</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">totalPages</span><span class="p">,</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">hasNext</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">PageResponse</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">from</span><span class="p">(</span><span class="n">Page</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">page</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">PageResponse</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">page</span><span class="p">.</span><span class="na">getContent</span><span class="p">(),</span><span class="w"> </span><span class="n">page</span><span class="p">.</span><span class="na">getNumber</span><span class="p">(),</span><span class="w"> </span><span class="n">page</span><span class="p">.</span><span class="na">getSize</span><span class="p">(),</span>
+<span class="w">                </span><span class="n">page</span><span class="p">.</span><span class="na">getTotalElements</span><span class="p">(),</span><span class="w"> </span><span class="n">page</span><span class="p">.</span><span class="na">getTotalPages</span><span class="p">(),</span><span class="w"> </span><span class="n">page</span><span class="p">.</span><span class="na">hasNext</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="nd">@GetMapping</span>
+<span class="kd">public</span><span class="w"> </span><span class="n">ApiResponse</span><span class="o">&lt;</span><span class="n">PageResponse</span><span class="o">&lt;</span><span class="n">PostSummaryResponse</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="nf">list</span><span class="p">(</span>
+<span class="w">        </span><span class="nd">@RequestParam</span><span class="p">(</span><span class="n">required</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">keyword</span><span class="p">,</span>
+<span class="w">        </span><span class="nd">@PageableDefault</span><span class="p">(</span><span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="n">sort</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"createdAt"</span><span class="p">,</span><span class="w"> </span><span class="n">direction</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Sort</span><span class="p">.</span><span class="na">Direction</span><span class="p">.</span><span class="na">DESC</span><span class="p">)</span><span class="w"> </span><span class="n">Pageable</span><span class="w"> </span><span class="n">pageable</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">ApiResponse</span><span class="p">.</span><span class="na">ok</span><span class="p">(</span><span class="n">postService</span><span class="p">.</span><span class="na">search</span><span class="p">(</span><span class="n">keyword</span><span class="p">,</span><span class="w"> </span><span class="n">pageable</span><span class="p">));</span>
+<span class="p">}</span>
+
+<span class="c1">// Service</span>
+<span class="n">Page</span><span class="o">&lt;</span><span class="n">Post</span><span class="o">&gt;</span><span class="w"> </span><span class="n">posts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">postRepository</span><span class="p">.</span><span class="na">findByTitleContaining</span><span class="p">(</span><span class="n">keyword</span><span class="p">,</span><span class="w"> </span><span class="n">pageable</span><span class="p">);</span>
+<span class="k">return</span><span class="w"> </span><span class="n">PageResponse</span><span class="p">.</span><span class="na">from</span><span class="p">(</span><span class="n">posts</span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="n">PostSummaryResponse</span><span class="p">::</span><span class="n">from</span><span class="p">));</span><span class="w"> </span><span class="c1">// Page.map 으로 DTO 변환</span>
+</code></pre></div>
+- 더미 게시글 30개를 넣는 <code>DataInitializer</code>(dev 프로필)로 <code>page=0,1,2</code>와 <code>sort=title,asc</code>를 시연하고, 로그에서 <code>limit ?, ?</code>와 <code>count</code> 쿼리를 확인한다.</p>
+<h3 id="실습-과제_12">실습 과제</h3>
+<ul>
+<li>starter의 <code>TODO</code>: 댓글 목록을 <code>Slice</code>로 바꿔 <code>?page=0&amp;size=5</code>로 조회하게 만든다.</li>
+<li>게시글 목록 응답(<code>PostSummaryResponse</code>)에 <code>commentCount</code>, <code>likeCount</code>를 추가하되 N+1이 생기지 않게 한다. (힌트: 현재 페이지 게시글 id들로 한 번에 count)</li>
+</ul>
+<h3 id="확인-질문_12">확인 질문</h3>
+<ol>
+<li><code>page=1&amp;size=10</code>이면 몇 번째부터 몇 번째 게시글일까?</li>
+<li><code>Page</code>와 <code>Slice</code> 중 무한 스크롤에 알맞은 것은? 이유는?</li>
+<li><code>Page</code> 객체를 그대로 응답하지 않고 <code>PageResponse</code>로 감싸는 이유는?</li>
+</ol>
+<blockquote class="tip">
+<p>💡 <strong>심화 — 커서(No-Offset) 페이징</strong>
+<code>offset</code>이 커지면(예: 10만 번째 페이지) DB가 앞의 행을 모두 읽고 버리기 때문에 느려집니다. <code>where id &lt; :lastId order by id desc limit 10</code>처럼 마지막으로 본 id를 기준으로 조회하면 페이지가 깊어져도 빠릅니다.</p>
+</blockquote></section>
+<section class="sec lesson"><h2 id="14차시-postgresql-전환과-datajpatest">14차시. PostgreSQL 전환과 <code>@DataJpaTest</code></h2>
+<h3 id="학습-목표_13">학습 목표</h3>
+<ul>
+<li>프로필로 DB를 바꿔 실행하며 JPA가 DB 차이를 흡수하는 것을 확인할 수 있다.</li>
+<li><code>@DataJpaTest</code>로 리포지토리를 테스트할 수 있다.</li>
+</ul>
+<h3 id="설명-포인트_13">설명 포인트</h3>
+<ul>
+<li><strong>JPA의 장점: DB를 바꿔도 코드는 그대로.</strong> Hibernate가 <strong>방언(Dialect)</strong>에 맞는 SQL을 만든다(접속 URL을 보고 자동 선택)</li>
+<li>바꾸는 것: 드라이버 의존성, 접속 정보, <code>compose.yaml</code>의 서비스 → <strong>프로필로 분리</strong><ul>
+<li><code>application-mysql.yml</code> / <code>application-postgres.yml</code></li>
+</ul>
+</li>
+<li>
+<p>차이를 느껴 볼 지점</p>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th style="text-align: left;">항목</th>
+<th style="text-align: left;">MySQL</th>
+<th style="text-align: left;">PostgreSQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">페이징 SQL</td>
+<td style="text-align: left;"><code>limit ?, ?</code></td>
+<td style="text-align: left;"><code>offset ? rows fetch first ? rows only</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>TEXT</code>, 시간 타입</td>
+<td style="text-align: left;"><code>text</code>, <code>datetime(6)</code></td>
+<td style="text-align: left;"><code>text</code>, <code>timestamp(6)</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">문자열 비교</td>
+<td style="text-align: left;">대소문자 무시(기본 collation)</td>
+<td style="text-align: left;"><strong>대소문자 구분</strong> (<code>like</code> 검색 결과 차이)</td>
+</tr>
+<tr>
+<td style="text-align: left;">예약어</td>
+<td style="text-align: left;"><code>user</code> 등</td>
+<td style="text-align: left;"><code>user</code> 등 (테이블명 주의)</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p><strong><code>@DataJpaTest</code>:</strong> JPA 관련 빈만 띄우는 슬라이스 테스트. 각 테스트가 끝나면 <strong>자동 롤백</strong></p>
+<ul>
+<li>기본은 내장 DB(H2)로 교체 → 빠르지만 실제 DB와 차이가 있을 수 있음 (심화: Testcontainers)</li>
+<li>Boot 4는 테스트 starter도 모듈별로 나뉘어 있다 → 예제의 <code>build.gradle</code> 기준으로 의존성 추가</li>
+</ul>
+</li>
+</ul>
+<h3 id="시연-예제-examples-stage3-02-board-jpa_9">시연 (예제: <code>examples/stage3/02-board-jpa</code>)</h3>
+<p><div class="language-yaml highlight"><pre><span></span><code><span class="c1"># compose.yaml 에 postgres 서비스 추가</span>
+<span class="w">  </span><span class="nt">postgres</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgres:16</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">POSTGRES_DB</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">board</span>
+<span class="w">      </span><span class="nt">POSTGRES_USER</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fastcamp</span>
+<span class="w">      </span><span class="nt">POSTGRES_PASSWORD</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fastcamp1234</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"5432:5432"</span>
+</code></pre></div>
+<div class="language-java highlight"><pre><span></span><code><span class="nd">@DataJpaTest</span>
+<span class="nd">@Import</span><span class="p">(</span><span class="n">JpaConfig</span><span class="p">.</span><span class="na">class</span><span class="p">)</span><span class="w"> </span><span class="c1">// Auditing 설정 포함</span>
+<span class="kd">class</span> <span class="nc">PostLikeRepositoryTest</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="nd">@Autowired</span><span class="w"> </span><span class="n">PostLikeRepository</span><span class="w"> </span><span class="n">postLikeRepository</span><span class="p">;</span>
+<span class="w">    </span><span class="nd">@Autowired</span><span class="w"> </span><span class="n">TestEntityManager</span><span class="w"> </span><span class="n">em</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">같은_회원이_같은_글에_두번_좋아요하면_유니크_제약_위반</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Member</span><span class="w"> </span><span class="n">member</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">em</span><span class="p">.</span><span class="na">persist</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Member</span><span class="p">(</span><span class="s">"kim@fastcamp.com"</span><span class="p">,</span><span class="w"> </span><span class="s">"pw12345678"</span><span class="p">,</span><span class="w"> </span><span class="s">"김스프링"</span><span class="p">));</span>
+<span class="w">        </span><span class="n">Post</span><span class="w"> </span><span class="n">post</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">em</span><span class="p">.</span><span class="na">persist</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Post</span><span class="p">(</span><span class="n">member</span><span class="p">,</span><span class="w"> </span><span class="s">"제목"</span><span class="p">,</span><span class="w"> </span><span class="s">"본문"</span><span class="p">));</span>
+<span class="w">        </span><span class="n">postLikeRepository</span><span class="p">.</span><span class="na">saveAndFlush</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">PostLike</span><span class="p">(</span><span class="n">post</span><span class="p">,</span><span class="w"> </span><span class="n">member</span><span class="p">));</span>
+
+<span class="w">        </span><span class="n">assertThatThrownBy</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">postLikeRepository</span><span class="p">.</span><span class="na">saveAndFlush</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">PostLike</span><span class="p">(</span><span class="n">post</span><span class="p">,</span><span class="w"> </span><span class="n">member</span><span class="p">)))</span>
+<span class="w">                </span><span class="p">.</span><span class="na">isInstanceOf</span><span class="p">(</span><span class="n">DataIntegrityViolationException</span><span class="p">.</span><span class="na">class</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+- Active profile을 <code>postgres</code>로 바꿔 실행 → 같은 Postman 컬렉션 통과 → 로그의 페이징 SQL 비교</p>
+<h3 id="실습-과제_13">실습 과제</h3>
+<ul>
+<li>starter의 <code>TODO</code>: <code>PostRepository.findByTitleContaining()</code>의 페이징·정렬을 검증하는 <code>@DataJpaTest</code>를 작성한다.</li>
+<li><code>postgres</code> 프로필로 실행해 <code>keyword=spring</code>과 <code>keyword=Spring</code>의 검색 결과를 MySQL과 비교하고 원인을 적는다.</li>
+</ul>
+<h3 id="확인-질문_13">확인 질문</h3>
+<ol>
+<li>DB를 MySQL에서 PostgreSQL로 바꿀 때 Java 코드를 고치지 않아도 되는 이유는?</li>
+<li><code>@DataJpaTest</code>의 테스트 데이터가 다음 테스트에 남지 않는 이유는?</li>
+<li>테스트를 H2로 돌릴 때의 장단점은?</li>
+</ol>
+<blockquote class="tip">
+<p>💡 <strong>심화 — Testcontainers</strong>
+테스트 실행 시 Docker로 <strong>진짜 MySQL·PostgreSQL</strong>을 띄워 테스트하는 라이브러리입니다. H2와 실제 DB의 문법·동작 차이로 인한 "테스트는 통과, 운영은 실패"를 막아 줍니다. Boot는 <code>@ServiceConnection</code>으로 접속 정보 연결을 자동화합니다(5단계에서 소개).</p>
+</blockquote></section>
+<section class="sec lesson"><h2 id="15차시-단계-정리와-미니-프로젝트-사전-과제">15차시. 단계 정리와 미니 프로젝트 사전 과제</h2>
+<h3 id="학습-목표_14">학습 목표</h3>
+<ul>
+<li>3단계 전체 흐름(엔티티 → 리포지토리 → 트랜잭션 → 연관관계 → 성능)을 종합 과제로 정리한다.</li>
+<li>미니 프로젝트의 주제·요구사항·ERD 초안을 작성한다.</li>
+</ul>
+<h3 id="진행-60분">진행 (60분)</h3>
+<ol>
+<li><strong>복습 퀴즈 (15분):</strong> 아래 확인 질문 + 각 차시 핵심 질문</li>
+<li><strong>종합 과제 점검 (25분):</strong> Postman 컬렉션 전체 실행, N+1 쿼리 로그 확인, 짝과 코드 리뷰</li>
+<li><strong>사전 과제 안내 (20분):</strong> 템플릿 설명, 좋은 예시·나쁜 예시 공유</li>
+</ol>
+<h3 id="종합-과제-3단계-산출물">종합 과제 (3단계 산출물)</h3>
+<p>starter <code>examples/stage3/02-board-jpa</code>의 남은 <code>TODO</code>를 모두 완성하고 아래를 만족시킨다.
+1. 회원·게시글·댓글·좋아요가 MySQL에 저장되고, 앱을 재시작해도 남아 있다
+2. 게시글 목록이 페이징·정렬·검색되며 <code>commentCount</code>·<code>likeCount</code>를 포함한다
+3. 게시글 목록·댓글 목록 API에서 N+1이 발생하지 않는다 (쿼리 수 캡처 첨부)
+4. <code>@DataJpaTest</code> 2개 이상 통과
+5. GitHub <code>stage3</code> 브랜치로 push, PR 본문에 ERD 이미지(또는 mermaid) 포함</p>
+<h3 id="미니-프로젝트-사전-과제-6단계-준비-다음-단계-시작-전-제출">미니 프로젝트 사전 과제 (6단계 준비, 다음 단계 시작 전 제출)</h3>
+<p><div class="language-markdown highlight"><pre><span></span><code><span class="gh"># 미니 프로젝트 기획서</span>
+<span class="gu">## 1. 주제와 한 줄 소개</span>
+<span class="gu">## 2. 사용자와 핵심 기능 (5개 이내, 우선순위 표시)</span>
+<span class="gu">## 3. 엔티티와 관계 (ERD — mermaid 또는 이미지)</span>
+<span class="gu">## 4. 주요 API 목록 (메서드, URI, 설명)</span>
+<span class="gu">## 5. 예상 어려움과 학습 계획</span>
+</code></pre></div>
+- 평가 기준: 엔티티 3~6개, 1:N 관계 1개 이상, 인증이 필요한 기능 포함(4단계 적용), 2주 안에 구현 가능한 범위
+- 예시 주제: 스터디 모집 게시판, 도서 리뷰, 운동 기록, 맛집 북마크, 중고 거래(채팅 제외)</p>
+<h3 id="확인-질문_14">확인 질문</h3>
+<ol>
+<li>요청 하나가 Controller → Service(<code>@Transactional</code>) → Repository → DB를 거쳐 응답되기까지 영속성 컨텍스트는 언제 생기고 사라질까?</li>
+<li>게시글 목록 API를 만들 때 N+1을 막기 위해 점검할 3가지는?</li>
+<li>엔티티 설계 시 지키기로 한 규칙(기본 생성자, Setter, fetch 전략, enum)을 말해 보자.</li>
+</ol></section>
+<section class="sec"><h2 id="3단계-마무리-체크리스트">3단계 마무리 체크리스트</h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> JPA·Hibernate·Spring Data JPA의 관계를 설명하고 Docker Compose로 DB를 실행할 수 있다</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 엔티티 매핑 규칙(<code>@Entity</code>, <code>@Id</code>, <code>@Column</code>, <code>@Enumerated(STRING)</code>, protected 생성자)을 지킬 수 있다</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 영속성 컨텍스트의 1차 캐시·변경 감지·쓰기 지연을 설명할 수 있다</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>@Transactional</code>의 범위·<code>readOnly</code>·롤백 규칙·내부 호출 함정을 설명할 수 있다</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 쿼리 메서드와 <code>@Query</code>(JPQL)로 조회할 수 있다</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Auditing으로 생성·수정 시각을 자동 관리할 수 있다</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>@ManyToOne</code>(LAZY), <code>@OneToMany</code>(mappedBy, cascade)를 알맞게 매핑할 수 있다</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 다대다를 중간 엔티티와 유니크 제약으로 설계할 수 있다</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> OSIV를 끈 상태에서 <code>LazyInitializationException</code> 없이 DTO로 변환할 수 있다</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> N+1을 재현하고 fetch join·<code>@EntityGraph</code>·batch size로 해결할 수 있다</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>Pageable</code>로 페이징·정렬하고 <code>PageResponse</code>로 응답할 수 있다</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 프로필로 DB를 바꾸고 <code>@DataJpaTest</code>를 작성할 수 있다</li>
+</ul>
+<p><strong>다음 단계 예고:</strong> 4단계에서는 요청 바디로 받던 <code>authorId</code>, <code>memberId</code>를 없애고, <strong>로그인한 사용자(JWT)</strong>가 글·댓글·좋아요의 주인이 되도록 Spring Security를 적용합니다. 비밀번호도 <code>PasswordEncoder</code>로 암호화합니다.</p></section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script>
+{
+  for (const d of document.querySelectorAll('main .language-mermaid')) {
+    const code = d.querySelector('pre').innerText;
+    const fig = document.createElement('figure'); fig.className = 'erd';
+    const out = document.createElement('div'); out.className = 'out';
+    const det = document.createElement('details');
+    const sum = document.createElement('summary'); sum.textContent = 'mermaid 원본 코드 보기';
+    d.parentNode.insertBefore(fig, d);
+    det.appendChild(sum); det.appendChild(d); fig.appendChild(out); fig.appendChild(det);
+    try {
+      const t = document.documentElement.dataset.theme;
+      const dark = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      mermaid.initialize({ startOnLoad: false, theme: 'base', securityLevel: 'strict',
+        themeVariables: dark
+          ? { fontFamily: 'Pretendard Variable, sans-serif', primaryColor: '#1b2a32', primaryTextColor: '#e8ecee', primaryBorderColor: '#7fb6d1', lineColor: '#7fb6d1', textColor: '#e8ecee', attributeBackgroundColorOdd: '#152026', attributeBackgroundColorEven: '#1b2a32' }
+          : { fontFamily: 'Pretendard Variable, sans-serif', primaryColor: '#e3ecf0', primaryTextColor: '#121212', primaryBorderColor: '#2e6f8e', lineColor: '#2e6f8e', textColor: '#121212', attributeBackgroundColorOdd: '#ffffff', attributeBackgroundColorEven: '#f4f6f7' } });
+      mermaid.render('erd' + Math.random().toString(36).slice(2), code)
+        .then(r => { out.innerHTML = r.svg; })
+        .catch(() => { out.remove(); det.open = true; });
+    } catch (e) { out.remove(); det.open = true; }
+  }
+}
+</script>
+<script>
+{
+  const lang = c => (c.className.match(/language-(\w+)/)||[])[1] || '';
+  for (const pre of document.querySelectorAll('main pre')) {
+    const l = lang(pre.parentNode) || (pre.querySelector('code') ? lang(pre.querySelector('code')) : '');
+    const w = document.createElement('div'); w.className = 'cw';
+    pre.parentNode.insertBefore(w, pre); w.appendChild(pre);
+    pre.classList.add('hl');
+    if (l && l !== 'text') { const s = document.createElement('span'); s.className = 'lang'; s.textContent = l; w.appendChild(s); }
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = '복사';
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(pre.innerText); b.textContent = '복사됨'; }
+      catch (e) { b.textContent = '실패'; }
+      setTimeout(() => b.textContent = '복사', 1400);
+    });
+    w.appendChild(b);
+  }
+  const links = [...document.querySelectorAll('nav.top a')];
+  const io = new IntersectionObserver(es => {
+    for (const e of es) if (e.isIntersecting) {
+      links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+    }
+  }, { rootMargin: '-80px 0px -70% 0px' });
+  document.querySelectorAll('main h2[id]').forEach(h => io.observe(h));
+}
+</script>
+</body>
+</html>
