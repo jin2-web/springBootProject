@@ -1,0 +1,6 @@
+# dev 프로필: 개발할 때
+server:
+  port: 8080
+app:
+  welcome-message: "[개발] 테스트 서버입니다"
+  admin-email: dev-admin@fastcamp.local

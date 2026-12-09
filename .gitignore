@@ -1,0 +1,16 @@
+# Gradle / 빌드 결과물
+.gradle/
+build/
+out/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 비밀값
+.env

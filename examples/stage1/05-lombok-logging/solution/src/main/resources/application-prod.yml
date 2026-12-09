@@ -1,0 +1,7 @@
+# prod: INFO 이상만 → log.debug() 는 출력되지 않는다
+server:
+  port: 8081
+logging:
+  level:
+    root: info
+    com.fastcamp: info

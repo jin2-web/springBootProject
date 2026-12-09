@@ -1,0 +1,6 @@
+# 4차시 예제는 웹 서버 없이 콘솔에 결과를 출력합니다.
+spring:
+  application:
+    name: di
+  main:
+    banner-mode: off   # 콘솔 출력을 보기 쉽게 배너 끄기

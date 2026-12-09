@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: hello
+
+# 실습: 포트를 바꿔 실행해 보세요 (기본값 8080)
+# server:
+#   port: 9090

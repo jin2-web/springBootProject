@@ -1,0 +1,2 @@
+# TODO 4: dev 프로필에서는 com.fastcamp 패키지 로그를 DEBUG 까지 출력하도록 설정하세요.
+#   logging.level.com.fastcamp: debug

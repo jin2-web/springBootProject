@@ -1,0 +1,6 @@
+# prod 프로필: 운영할 때 (실습 PC에서 80 포트는 권한 문제가 있어 8081 사용)
+server:
+  port: 8081
+app:
+  welcome-message: "환영합니다"
+  admin-email: admin@fastcamp.local

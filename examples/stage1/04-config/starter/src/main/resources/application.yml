@@ -1,0 +1,12 @@
+# 공통 설정: 모든 프로필에 적용
+spring:
+  application:
+    name: config-demo
+  profiles:
+    active: dev            # 기본 프로필. 실행 시 --spring.profiles.active=prod 로 바꿀 수 있다
+
+app:
+  name: 패스트 게시판
+  max-upload-count: 5
+  # 환경변수 APP_SECRET 이 있으면 그 값, 없으면 ':' 뒤의 기본값을 쓴다
+  secret: ${APP_SECRET:local-dev-secret}

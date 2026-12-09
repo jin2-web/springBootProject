@@ -1,0 +1,3 @@
+server:
+  port: 8081
+# TODO 4: prod 프로필에서는 com.fastcamp 패키지 로그를 INFO 이상만 출력하도록 설정하세요.

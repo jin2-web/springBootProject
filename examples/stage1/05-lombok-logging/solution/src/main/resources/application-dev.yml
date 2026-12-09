@@ -1,0 +1,5 @@
+# dev: 내 코드(com.fastcamp)는 DEBUG 까지 자세히
+logging:
+  level:
+    root: info
+    com.fastcamp: debug

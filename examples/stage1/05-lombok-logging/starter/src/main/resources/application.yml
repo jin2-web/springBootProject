@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: shop
+  profiles:
+    active: dev
+
+app:
+  shop-name: 패스트 카페
