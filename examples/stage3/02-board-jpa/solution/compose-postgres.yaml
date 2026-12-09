@@ -1,0 +1,12 @@
+# postgres 프로필로 실행하면 이 파일이 사용된다 (application-postgres.yml)
+name: board-postgres                 # 컨테이너 묶음 이름 (없으면 폴더 이름 'solution' 이 되어 다른 예제와 섞인다)
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: board
+      POSTGRES_USER: fastcamp
+      POSTGRES_PASSWORD: fastcamp1234
+      TZ: Asia/Seoul
+    ports:
+      - "5432:5432"

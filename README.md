@@ -15,7 +15,7 @@
 | :--: | :--: | :-- | :-- | :-- | :-- |
 | 1 | 7 | 스프링 부트 입문과 핵심 원리 | 프로젝트 구조, Gradle, `application.yml`·프로필·환경변수, IoC/DI(생성자 주입), Bean 스코프·생명주기, Lombok, SLF4J 로깅, Git/GitHub | 개발 환경 세팅, 계층별 빈 등록과 의존성 주입 | ✅ [교수안](docs/lesson-plans/stage1.md) · [예제](examples/stage1) |
 | 2 | 9 | Spring Web MVC와 REST API 설계 | HTTP·REST 원칙, `@RestController`, 요청 매핑, 파라미터 바인딩, DTO, Bean Validation, `@RestControllerAdvice`·공통 응답 포맷, Swagger 기초, `@WebMvcTest` 맛보기 | 인메모리 회원/게시글 CRUD API, Postman·Swagger 테스트 | ✅ [교수안](docs/lesson-plans/stage2.md) · [예제](examples/stage2) |
-| 3 | 15 | Spring Data JPA와 DB 연동 | 영속성 컨텍스트, **트랜잭션**(`@Transactional`, `readOnly`), 엔티티 매핑·Auditing, 연관관계, 지연 로딩·OSIV, N+1 해결, 쿼리 메서드·`@Query`·페이징, Docker Compose로 DB 실행 | MySQL 연동과 ERD 설계, PostgreSQL 비교, 게시판·댓글·좋아요 영속성 계층. **사전 과제:** 미니 프로젝트 주제·ERD | 작성 예정 |
+| 3 | 15 | Spring Data JPA와 DB 연동 | 영속성 컨텍스트, **트랜잭션**(`@Transactional`, `readOnly`), 엔티티 매핑·Auditing, 연관관계, 지연 로딩·OSIV, N+1 해결, 쿼리 메서드·`@Query`·페이징, Docker Compose로 DB 실행 | MySQL 연동과 ERD 설계, PostgreSQL 비교, 게시판·댓글·좋아요 영속성 계층. **사전 과제:** 미니 프로젝트 주제·ERD | ✅ [교수안](docs/lesson-plans/stage3.md) · [예제](examples/stage3) |
 | 4 | 11 | 스프링 시큐리티와 JWT | 인증·인가, 필터 체인, `SecurityFilterChain`(람다 DSL), `PasswordEncoder`, JWT 발급·검증 필터, USER/ADMIN 권한, 필터 예외 처리(401/403), CORS, Refresh Token 개념 | 회원가입·로그인 API, Access Token 기반 보안 적용 | 작성 예정 |
 | 5 | 6 | 테스트와 API 문서화 | JUnit 5·Mockito 단위 테스트, `@WebMvcTest`·`@DataJpaTest`(`@MockitoBean`), `@WithMockUser`, Swagger JWT 인증 설정 | Service 단위 테스트, 인증 API 테스트와 문서 완성 | 작성 예정 |
 | 6 | 12 | 실전 미니 프로젝트와 배포 | 요구사항·API 명세, 핵심 기능 구현, React 템플릿 연동, **Docker·Docker Compose 배포(필수)**, AWS EC2(선택), 코드 리뷰·발표 | 백엔드 API 서버 완성본(GitHub, Dockerfile 포함), 시연과 회고 | 작성 예정 |
@@ -40,17 +40,29 @@
 | 6~7 | Bean Validation, 전역 예외 처리와 공통 응답 포맷 | `examples/stage2/02-board` |
 | 8~9 | 게시글 CRUD와 Swagger UI, `@WebMvcTest` | `examples/stage2/02-board` |
 
+### 3단계 차시 (15시간)
+
+| 차시 | 주제 | 예제 |
+| :--: | :-- | :-- |
+| 1~2 | ORM·JPA 개념, Docker Compose로 MySQL 실행, 엔티티 매핑 | `examples/stage3/01-jpa-basics` |
+| 3~4 | 영속성 컨텍스트(1차 캐시·변경 감지), 트랜잭션(롤백·전파·내부 호출 함정) | `examples/stage3/01-jpa-basics` |
+| 5~7 | 게시판 JPA 전환, 쿼리 메서드·`@Query`, Auditing | `examples/stage3/02-board-jpa` |
+| 8~10 | `@ManyToOne`, 양방향·cascade(댓글), 중간 엔티티·유니크 제약(좋아요) | `examples/stage3/02-board-jpa` |
+| 11~13 | 지연 로딩·OSIV, N+1 해결(fetch join·`@EntityGraph`·batch size), 페이징·정렬 | `examples/stage3/02-board-jpa` |
+| 14~15 | PostgreSQL 전환, `@DataJpaTest`, 단계 정리와 미니 프로젝트 사전 과제 | `examples/stage3/02-board-jpa` |
+
 ---
 
 ## 저장소 구조
 
 ```
 ├─ CLAUDE.md                     수업 계획안과 교수안·예제 작업 규칙
-├─ docs/lesson-plans/            단계별 교수안 (stage1.md, stage2.md ...)
+├─ docs/lesson-plans/            단계별 교수안 (stage1.md ~ stage3.md ...)
 ├─ examples/
 │  ├─ stage1/NN-주제/starter     학생용 (TODO 주석으로 빈칸 표시, 그대로 빌드·실행 가능)
 │  │               /solution    완성본 (강사 시연용)
-│  └─ stage2/...
+│  ├─ stage2/...
+│  └─ stage3/...                3단계부터 실행에 Docker Desktop 필요 (테스트는 H2)
 └─ src/, build.gradle            기초 예제 프로젝트 (아래 '기초 예제' 참고)
 ```
 

@@ -1,0 +1,36 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '4.0.10'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.fastcamp'
+version = '0.0.1-SNAPSHOT'
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	runtimeOnly 'com.mysql:mysql-connector-j'
+	// 앱 실행 시 compose.yaml 의 MySQL 컨테이너를 자동으로 띄우고 접속 정보를 설정 (Docker Desktop 필요)
+	developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+	testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+	testRuntimeOnly 'com.h2database:h2' // 테스트는 Docker 없이 H2 메모리 DB 로 실행
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// JDK 17이든 21이든 자바 17 문법·바이트코드로 컴파일
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = 17
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}

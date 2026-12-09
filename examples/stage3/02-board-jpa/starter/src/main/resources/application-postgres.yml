@@ -1,0 +1,5 @@
+# [14차시] --spring.profiles.active=postgres 로 실행하면 PostgreSQL 사용
+spring:
+  docker:
+    compose:
+      file: compose-postgres.yaml

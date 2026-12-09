@@ -1,0 +1,13 @@
+# 앱을 실행하면 spring-boot-docker-compose 가 이 파일로 MySQL 을 띄운다.
+name: jpa-basics            # 컨테이너 묶음 이름. 없으면 폴더 이름(solution)이 되어 다른 예제와 섞인다
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: jpabasics
+      MYSQL_USER: fastcamp
+      MYSQL_PASSWORD: fastcamp1234
+      MYSQL_ROOT_PASSWORD: root1234
+      TZ: Asia/Seoul
+    ports:
+      - "3307:3306"         # PC의 3307 → 컨테이너 3306 (게시판 예제의 3306 과 동시에 실행 가능)

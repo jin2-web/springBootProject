@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: board
+  jpa:
+    hibernate:
+      ddl-auto: update          # 변경분만 반영 → 재시작해도 데이터 유지 (운영은 validate + Flyway)
+    open-in-view: false         # [11차시] 엔티티 → DTO 변환은 Service 트랜잭션 안에서
+    properties:
+      hibernate:
+        format_sql: true
+        # [12차시] 주석을 풀면 지연 로딩을 IN 쿼리로 묶어 조회한다.
+        #          /api/demo/n-plus-one/naive 의 queryCount 가 어떻게 바뀌는지 확인해 보자.
+        # default_batch_fetch_size: 100
+        generate_statistics: true   # 데모 API 에서 실행된 쿼리 수를 세기 위해
+  data:
+    web:
+      pageable:
+        max-page-size: 50       # ?size=100000 같은 요청 방지
+  docker:
+    compose:
+      lifecycle-management: start-only   # 앱을 꺼도 DB 컨테이너는 계속 실행
+
+app:
+  init-data: true               # 비어 있으면 회원 5명·게시글 30개·댓글·좋아요 더미 데이터 생성
+
+springdoc:
+  swagger-ui:
+    operations-sorter: method
+    tags-sorter: alpha
+
+logging:
+  level:
+    org.hibernate.SQL: debug
+    # generate_statistics 가 세션마다 남기는 통계 로그는 끈다
+    org.hibernate.engine.internal.StatisticalLoggingSessionEventListener: warn
